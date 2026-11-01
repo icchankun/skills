@@ -9,7 +9,7 @@ description: 画面に変更がある作業で、変更前（ベースブラン�
 
 依存: `playwright-cli`（mise で入れる）
 
-撮るのは、Agent ツールのサブエージェント（`model: sonnet`）に任せる。撮る画面・アプリの URL・置き場所を渡し、この skill に従わせる。決まった手順をなぞるだけで判断が軽く、Opus で動かしても出来は変わらないため。
+撮るのは、サブエージェントに任せる。撮る画面・アプリの URL・置き場所を渡し、この skill に従わせる。決まった手順をなぞるだけで判断が軽く、重いモデルで動かしても出来は変わらないので、親より軽いモデル（Claude Code は `sonnet`、Codex は `gpt-6-luna`）でよい。サブエージェントを使えないときは自分で撮る。
 
 `playwright-cli` の書き方は `playwright-cli` skill に従う（読むのは SKILL.md と `references/storage-state.md` だけ）。食い違うときは `playwright-cli <コマンド> --help` を正とする。
 
@@ -38,7 +38,7 @@ session="capture-$(basename "$(git rev-parse --show-toplevel)")"
 
 ブラウザの扱いは `recording-browser-videos` の「ブラウザの扱い」に従う。セッション名は 2 の `$session`、ログインの状態は worktree の git dir の `browser-auth.json` を使う。
 
-3 と 4 の `playwright-cli` は1つのスクリプト（`$media/capture.sh`）に書き、`run_in_background: true` で動かす。別のシェルで動いて 2 の値は引き継がれないので、先頭で `media` と `session` を 2 と同じように決め、`trap` でどう終わっても閉じる。
+3 と 4 の `playwright-cli` は1つのスクリプト（`$media/capture.sh`）に書き、`hc run --bg --name capture bash "$media/capture.sh"` で動かして `hc wait capture` で待つ。別のシェルで動いて 2 の値は引き継がれないので、先頭で `media` と `session` を 2 と同じように決め、`trap` でどう終わっても閉じる。
 
 ```bash
 set -e
