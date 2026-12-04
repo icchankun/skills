@@ -34,7 +34,7 @@ EGM の SKILL.md は、ほかにも人に確認を求める。次の確認は人
 | egm-draft | Step 1.3 Verify State・Step 1.4 Consensus | `discussion_summary.md` を読めたら確認せずに書き始める |
 | egm-draft | Step 1.5 Resolve Author | `git config user.name`。なければ `GIT_AUTHOR_NAME` |
 | egm-draft | Section Approval Gate（Step 2〜5） | 承認したものとして次の節へ進む。チャットには書いた節の名前だけを出す |
-| egm-draft | Step 6.2 Target Directory | 置き場所を渡されたらそのパス。渡されていなければ Option 0（egm-draft が見つけたディレクトリ。既定は `docs/designs/`） |
+| egm-draft | Step 6.2 Target Directory | artifact directory（「書く場所」） |
 | egm-review | Step 1.2 `GoldfishContext` | 足すものはない |
 | egm-review | Step 1.3 作業ディレクトリの外のリンク | 設計書と同じリポジトリのファイルは含め、URL とほかのリポジトリのものは含めない |
 | egm-review | Step 2 Curated Pipeline Preset Selection | `Step` に `uninterrupted` を渡すので、選択は出ない |
@@ -58,14 +58,15 @@ EGM の skill はモデルから呼べない（`disable-model-invocation: true`�
 
 ## 書く場所
 
-- 設計書: 置き場所を渡されたらそこに書く。渡されていなければ、egm-draft が見つけたディレクトリ（既定は `docs/designs/`）に書く。
-- 下書きと報告（`discussion_summary.md`、`design_draft.md`、review の報告、`design.html`）: 設計書が git リポジトリの中なら、その git dir の下に置く。commit されず、作業ツリーにも散らからない。外なら作業ディレクトリに置く。
+設計書も、下書きと報告（`discussion_summary.md`、`design_draft.md`、review の報告、`design.html`）も、artifact directory に置く。設計書はコミットしないので、作業ツリーに置くとほかのコミットに紛れ込む。
 
-  ```bash
-  echo "$(git -C <設計書のディレクトリ> rev-parse --absolute-git-dir)/egm"
-  ```
+artifact directory は、設計書の置き場所を渡されたらそのディレクトリにする。渡されていなければ、作業ディレクトリが git リポジトリの中ならその git dir の下（worktree ごとに分かれ、作業ツリーにも出ない）、外なら作業ディレクトリにする。
 
-  EGM の SKILL.md を読む前に、`EGM artifact directory: <上の絶対パス>` の1行を会話に書き出す。EGM はこの行を見て、下書きと報告を書く場所を決める。
+```bash
+echo "$(git rev-parse --absolute-git-dir)/egm"
+```
+
+EGM の SKILL.md を読む前に、`EGM artifact directory: <上の絶対パス>` の1行を会話に書き出す。EGM はこの行を見て、下書きと報告を書く場所を決める。
 
 ## 手順
 
@@ -103,5 +104,5 @@ EGM の skill はモデルから呼べない（`disable-model-invocation: true`�
 
 ## 規律
 
-- 実装しない。設計書もコミットしない。コミットは呼び出し元かユーザーがする。
+- 実装しない。設計書はコミットしない。呼び出し元も設計書をコミットしない。
 - EGM の手順の中では、「飛ばす確認」の表で決めた所のほかは、EGM の SKILL.md の決まりに従う（1回に1問、案に順位を付けない、下書きを会話に貼らない）。
