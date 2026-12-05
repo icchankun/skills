@@ -76,7 +76,7 @@ gh pr view <PR番号> --json reviewRequests,createdAt \
   --jq '[(.reviewRequests[] | select((.login // "") | test("copilot"; "i"))), .createdAt]'
 ```
 
-Copilot が依頼中に残っていれば、出てきた `createdAt` を起点にしてステップ6の待機スクリプトを流し、届いてからステップ1に進む。待つあいだに見るものもステップ6と同じ。
+Copilot が依頼中に残っていれば、出てきた `createdAt` を起点にしてステップ6の待機スクリプトを流し、届いてからステップ1に進む。依頼中に残っておらず、Copilot のレビューも1件もなければ、Copilot は使えない。待たずにステップ1に進み、以降のラウンドでも依頼しない。待つあいだに見るものもステップ6と同じ。
 
 ラウンドの数はここから数える。上限は設けず、新しい指摘がなくなるまで回す。前のラウンドで「直さない」と決めた指摘と同じものは、同じ理由で「直さない」にするので、同じ指摘で回り続けることはない。
 
@@ -171,7 +171,7 @@ GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash <ベースブランチ>
    gh pr edit <PR番号> --add-reviewer @copilot
    ```
 
-   失敗したら、そのリポジトリでは Copilot のコードレビューが使えない。以降のラウンドでは依頼せず、ステップ6も飛ばす。
+   コマンドが成功しても、Copilot のコードレビューを使えないアカウント（Copilot Free など）では、依頼が付かない。直後に `gh pr view <PR番号> --json reviewRequests --jq '[.reviewRequests[].login]'` を見て、Copilot がいなければ使えないとする。失敗したときも同じ。以降のラウンドでは依頼せず、ステップ6も飛ばす。
 
 4. 各スレッドに返信する。`comment_id` にはスレッドの最初のコメントの `database_id` を使う:
 
@@ -191,7 +191,7 @@ GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash <ベースブランチ>
 
 `--once` のとき、またはステップ5-3の依頼が通らなかったときはスキップして、ステップ7へ進む。
 
-同梱のスクリプトを `hc run --bg --name copilot-wait <skill のディレクトリ>/scripts/wait-copilot.sh "$REPO" <PR番号> <since>` で起動する。`since` はステップ5-1で記録した時刻。指摘のないレビューはスレッドを作らないので、スクリプトはスレッドの数ではなく、Copilot のレビューが `since` より後に届いたかで見る。30秒ごとに、10分まで待つ。
+同梱のスクリプトを `hc run --bg --name copilot-wait env PATH="$PATH" <skill のディレクトリ>/scripts/wait-copilot.sh "$REPO" <PR番号> <since>` で起動する。`since` はステップ5-1で記録した時刻。指摘のないレビューはスレッドを作らないので、スクリプトはスレッドの数ではなく、Copilot のレビューが `since` より後に届いたかで見る。30秒ごとに、10分まで待つ。
 
 `hc wait copilot-wait` で終わるのを待ち、`hc read copilot-wait` で出力を読む。終わったら `hc rm copilot-wait` で消す。`sleep` やポーリングを自分で繰り返さない。
 

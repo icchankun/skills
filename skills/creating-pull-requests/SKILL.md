@@ -133,8 +133,29 @@ dev-flow.md の「設計書:」の行にパスがあれば、変更内容の後�
 - **PRタイトル**
 - **PR description**（全文）
 - **ベースブランチ**: `<base>`（ステップ1でどの方法で決めたかを添える）
+- **コミットメッセージ**: `git log <base>..HEAD --reverse --format='%H%n%B'` の各コミットの全文。running-dev-flow はコミットのときに確認を取らないので、ここで見てもらう。committing-git-changes から整理したコメントを受け取っていれば、それも添える
+- **開発環境**: dev-flow.md の「開発環境:」に URL があれば出し、PR を出す前に触って確かめてもらう
+
+確認を出す前に、Herdr の中で動いていれば（`$HC_TERMINAL_ID` がある）、git graph のパネルを開く。コミットの並びを目で見て確かめてもらうため。graph はフォーカスしたペインのリポジトリを描くので、先に自分のペインにフォーカスする。失敗したら（レイアウトに `panel` がないなど）、開かずに続ける。
+
+```bash
+herdr-app do agent.focus --terminal "$HC_TERMINAL_ID"
+herdr-app do layout.show --id panel
+```
+
+dev-flow.md があれば、確認を出す前に状態を `ユーザー待ち` にする。
 
 ユーザーがタイトルやdescriptionの修正を求めた場合は反映してから進む。
+
+コミットメッセージの修正を求められたら、push の前なので、そのコミットを止めてメッセージを差し替える。直したものをもう一度見せる。
+
+```bash
+GIT_SEQUENCE_EDITOR="sed -i '' 's/^pick <短いハッシュ>/edit <短いハッシュ>/'" git rebase -i <base>
+git commit --amend -F <直したメッセージのファイル>
+git rebase --continue
+```
+
+開発環境で問題が見つかったと言われたら、PR を出さずに止まる。running-dev-flow から呼ばれていれば、その「不具合を見つけたとき」に従って直してから、もう一度ここに来る。
 
 ### ステップ6: rebase & push & PR作成
 
@@ -169,7 +190,7 @@ dev-flow.md の「設計書:」の行にパスがあれば、変更内容の後�
    gh pr edit <PRのURL> --add-reviewer @copilot
    ```
 
-   失敗したら、そのリポジトリでは Copilot のコードレビューが使えない。PR の作成は済んでいるので止めず、依頼できなかったことを伝える。
+   コマンドが成功しても、Copilot のコードレビューを使えないアカウント（Copilot Free など）では、依頼が付かない。直後に `gh pr view <PRのURL> --json reviewRequests --jq '[.reviewRequests[].login]'` を見て、Copilot がいなければ依頼できなかったとする。失敗したときも同じ。PR の作成は済んでいるので止めず、依頼できなかったことを伝える。dev-flow.md があれば「決めたこと」に `Copilot: 依頼できない` と書く。
 
 5. ベースブランチがリポジトリのベースでなく、まだマージされていない作業ブランチなら、`stacking-pull-requests` の 2 で GitHub のスタックにつなぐ。
 
@@ -177,4 +198,4 @@ dev-flow.md の「設計書:」の行にパスがあれば、変更内容の後�
 
 ## 禁止事項
 
-- コミットの作成・変更はしない。`committing-git-changes` の役割のため。
+- コミットの作成はしない。`committing-git-changes` の役割のため。変更は、ステップ5でコミットメッセージの修正を頼まれたときだけ、push の前に行う。

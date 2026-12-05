@@ -29,11 +29,11 @@ running-dev-flow から実装の前に変更前だけを撮るときは、まだ
 
 `<skill のディレクトリ>/../recording-browser-videos/references/browser.md` の「置き場所」のとおりに、`$media` と `$session` を決めてそこへ移る。以降の `playwright-cli` はここで動かす。ブラウザの立て方とログインの状態、撮るものの規律（本番を撮らない・個人情報を写さない）も、同じ資料に従う。
 
-3 と 4 の `playwright-cli` は1つのスクリプト（`$media/capture.sh`）に書き、`hc run --bg --name capture bash "$media/capture.sh"` で動かして `hc wait capture` で待つ。別のシェルで動いて 2 の値は引き継がれないので、先頭で `media` と `session` を 2 と同じように決め、browser.md の「立て方と閉じ方」の形で `trap` を仕掛けてどう終わっても閉じる。
+3 と 4 の `playwright-cli` は1つのスクリプト（`$media/capture.sh`）に書き、`hc run --bg --name capture env PATH="$PATH" bash "$media/capture.sh"` で動かして `hc wait capture` で待つ。別のシェルで動いて 2 の値は引き継がれないので、先頭で `media` と `session` を 2 と同じように決め、browser.md の「立て方と閉じ方」の形で `trap` を仕掛けてどう終わっても閉じる。
 
 ## 3. 変更前を撮る
 
-ベースブランチは、`<skill のディレクトリ>/../creating-pull-requests/scripts/base-branch.sh` が出すブランチにする。`git worktree list` でそのブランチの worktree を探し、そこでアプリを起動する。起動のしかたはリポジトリの README や `bin/dev` などに従う。
+ベースブランチは、`<skill のディレクトリ>/../creating-pull-requests/scripts/base-branch.sh` が出すブランチにする。`git worktree list` でそのブランチの worktree を探し、そこでアプリを起動する。起動のしかたは、作業ブランチの worktree に `.claude/skills/verify/SKILL.md` があれば、読んでそれに従う。ベースブランチにはまだ verify がないことがあるため、作業ブランチのものを読む。なければ README や `bin/dev` などから調べる。
 
 ```bash
 playwright-cli -s="$session" open "<URL>" --idle-timeout=600000
@@ -41,11 +41,13 @@ playwright-cli -s="$session" screenshot --filename="$media/<画面名>-before.pn
 playwright-cli -s="$session" close
 ```
 
-撮り終えたらアプリを止める。変更後と同じポートを使うため。
+アプリは `hc run --bg --name app-before env PATH="$PATH" …` で起動する。起動する前に `lsof -nP -iTCP:<ポート> -sTCP:LISTEN` でポートが空いているかを見る。running-dev-flow が開発環境として起動したアプリが動いていれば、`hc kill <名前>` で止めてから起動する。
+
+撮り終えたら `hc kill app-before` でアプリを止め、ポートが空いたのを確かめてから 4 に進む。変更後と同じポートを使うため。`hc stop` というコマンドはない。
 
 ## 4. 変更後を撮る
 
-作業ブランチの worktree でアプリを起動し、同じ URL・同じ画面サイズで撮る。
+作業ブランチの worktree で、3 と同じ調べ方でアプリを `hc run --bg --name app-after env PATH="$PATH" …` で起動し、同じ URL・同じ画面サイズで撮る。撮り終えたら `hc kill app-after` で止める。
 
 ```bash
 playwright-cli -s="$session" open "<URL>" --idle-timeout=600000
