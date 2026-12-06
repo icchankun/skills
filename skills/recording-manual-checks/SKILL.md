@@ -26,11 +26,11 @@ dev-flow.md の「動作確認」の項目を読む。項目がなければ、�
 
 スクリプトの形と使える部品は、recording-browser-videos の「1. 場面ごとのスクリプトを書く」に従う。
 
-スクリプトは、アプリを起動する前に書ける。押す場所の名前（ボタンの文言や `aria-label`）は、差分と動作確認の項目から決まるため。running-dev-flow では reviewer の返事を待つあいだに書き、撮る前に `snapshot` で名前だけ確かめる。
+スクリプトは、アプリを起動する前に書ける。押す場所の名前（ボタンの文言や `aria-label`）は、差分と動作確認の項目から決まるため。running-dev-flow では撮影に使うアプリを起動するあいだに書き、撮る前に `snapshot` で名前だけ確かめる。
 
 ## 3. 撮ってつなぐ
 
-作業ブランチの worktree でアプリを起動し、worktree の中から撮る。
+作業ブランチの worktree でアプリを `hc run --bg --name app env PATH="$PATH" …` で起動し、worktree の中から撮る。起動する前に `lsof -nP -iTCP:<ポート> -sTCP:LISTEN` でポートが空いているかを見て、ほかの撮影で起動したアプリが残っていれば `hc kill <名前>` で止める。撮り終えたら `hc kill app` で止める。起動のしかたは、リポジトリに `.claude/skills/verify/SKILL.md` があれば、読んでそれに従う。なければ README や `bin/dev` などから調べる。
 
 ```bash
 <skill のディレクトリ>/../recording-browser-videos/scripts/record-scenes.sh -j 4 "$media/checks" "<URL>" "$media/checks.mp4"

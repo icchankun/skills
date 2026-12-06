@@ -2,7 +2,7 @@
 
 SKILL.md のステップ7で報告したあと、PR が開いているあいだ、新しい指摘と人のレビューを見張る。`--once` のときは見張らない。
 
-同梱のスクリプトを `hc run --bg --name review-wait <skill のディレクトリ>/scripts/watch-reviews.sh "$REPO" <PR番号> <since>` で起動してからターンを終える。終わると、その知らせが次の入力として届くので、`hc read review-wait` で出力を読み、`hc rm review-wait` で消す。`since` は報告した時刻（`date -u +%Y-%m-%dT%H:%M:%SZ`）。
+同梱のスクリプトを `hc run --bg --name review-wait env PATH="$PATH" <skill のディレクトリ>/scripts/watch-reviews.sh "$REPO" <PR番号> <since>` で起動してからターンを終える。終わると、その知らせが次の入力として届くので、`hc read review-wait` で出力を読み、`hc rm review-wait` で消す。`since` は報告した時刻（`date -u +%Y-%m-%dT%H:%M:%SZ`）。
 
 待つあいだはトークンを使わない。直したスレッドは resolve し、直さないスレッドは最後が自分の返信になっているので、どちらも数えない。新しい行へのコメントか、人のレビュー（承認を含む）で止まる。PR 全体へのコメント（Conversation 欄）は見ない。
 
