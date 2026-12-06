@@ -1,6 +1,6 @@
 ---
 name: stacking-pull-requests
-description: まだマージされていない PR の上に積む作業を、gh stack で stacked PR にする。creating-git-branches で今のブランチの上に積んだとき、creating-pull-requests・resolving-pr-reviews がスタックの中のブランチを扱うときに呼ばれるほか、「stacked PR にして」「この PR の上に積んで」「スタックにして」と言われた場合に使う。gh stack 拡張（`gh extension install github/gh-stack`）が必要。
+description: まだマージされていない PR の上に積む作業を、gh stack で stacked PR にする。creating-git-branches で指定されたブランチの上に積んだとき、creating-pull-requests・resolving-pr-reviews がスタックの中のブランチを扱うときに呼ばれるほか、「stacked PR にして」「この PR の上に積んで」「スタックにして」と言われた場合に使う。gh stack 拡張（`gh extension install github/gh-stack`）が必要。
 ---
 
 # stacking-pull-requests
@@ -14,7 +14,7 @@ description: まだマージされていない PR の上に積む作業を、gh 
 
 ## 層の分け方
 
-1層 = 1ブランチ = 1 worktree にする。どの層も `creating-git-branches` で作り、下の層のブランチから切る。
+1層 = 1ブランチ = 1 worktree にする。どの層も `creating-git-branches` で、作成元に下の層のブランチを指定して作る。指定しないと最新のベースから切られる。
 
 ```text
 main
@@ -27,7 +27,7 @@ main
 
 ## 1. ブランチを作ったら、手元のスタックに足す
 
-`creating-git-branches` が今のブランチの上に worktree を作ったあと、下の層の worktree で次を流す。下の層がすでにスタックにあるかで分かれる。
+`creating-git-branches` が指定されたブランチの上に worktree を作ったあと、下の層の worktree で次を流す。下の層がすでにスタックにあるかで分かれる。
 
 ```bash
 gh stack view --json | jq -e --arg b "<下の層>" '.branches[] | select(.name == $b)'
