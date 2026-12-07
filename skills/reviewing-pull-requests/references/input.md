@@ -1,6 +1,6 @@
 # 入力のディレクトリを作る
 
-reviewing-pull-requests・checking-review-findings・checking-library-updates は、呼び出し元のスクリプト（dotfiles の codex-code-pr-review・codex-dep-pr-review）が作る入力のディレクトリを読む。人に頼まれて、依頼文に入力のディレクトリが書かれていないときは、ここの手順で同じ中身を作ってから始める。
+reviewing-pull-requests・checking-review-findings・reviewing-dependency-updates・checking-dependency-reviews は、呼び出し元のスクリプト（dotfiles の codex-code-pr-review・codex-dep-pr-review）が作る入力のディレクトリを読む。人に頼まれて、依頼文に入力のディレクトリが書かれていないときは、ここの手順で同じ中身を作ってから始める。
 
 作るのは一時的なディレクトリと worktree だけで、作業中のリポジトリのファイルは変えない。いつも1回目（ラウンド 1）として作る。
 
@@ -97,7 +97,7 @@ if [ -n "$shas" ]; then
 fi
 ```
 
-## 4. ゲートを確かめる（checking-library-updates だけ）
+## 4. ゲートを確かめる（reviewing-dependency-updates・checking-dependency-reviews だけ）
 
 `gates.json` は作らない。スクリプトのゲートは機械的に確かめるものなので、代わりに次を自分で確かめ、通らないものは `reasons` に書いて `needs_human` にする。
 
