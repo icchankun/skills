@@ -47,9 +47,9 @@ sh <skill のディレクトリ>/scripts/snapshot.sh
 
 2回目以降は、code と、前回の指摘に付いた観点だけにする。`P` の指摘があれば simplify も当てる。
 
-観点と重さは reviewing-pull-requests の `<skill のディレクトリ>/../reviewing-pull-requests/references/viewpoints.md` に、何で確かめるかは同じ場所の `guidelines/` にある（`common.md` はいつも、ほかは差分に合うものだけ読む）。
+観点と重さ、何で確かめるかのガイドラインは applying-review-viewpoints にある。ガイドラインは、その skill の表で差分に合うものだけを読む。
 
-| | 見るもの | viewpoints.md の観点 |
+| | 見るもの | applying-review-viewpoints の観点 |
 |---|---|---|
 | 1 | 正しさ | 上で選んだもの |
 | 2 | 消せるもの | simplify |
@@ -63,7 +63,7 @@ sh <skill のディレクトリ>/scripts/snapshot.sh
 - ガイドラインのない技術は、その技術で広く使われているベストプラクティスを当てる。ベストプラクティスがリポジトリの流儀と食い違うときは、流儀を採る。
 - linter で分かることと、agent 向けの指示ファイル（CLAUDE.md・AGENTS.md など）に明記されたルールは挙げない。linter は呼び出し元が流し、指示ファイルは 1 の code で見る。
 
-重さは、viewpoints.md の must を Critical、should を Important、ask・nit・fyi を Suggestions に読み替える。
+重さは、applying-review-viewpoints の must を Critical、should を Important、ask・nit・fyi を Suggestions に読み替える。
 
 ## 金魚を立てる
 
@@ -86,7 +86,7 @@ sh <skill のディレクトリ>/scripts/snapshot.sh
 - 依頼文には、対象の範囲と要件だけを書く。`git diff` で対象を決めるので、`<base>..HEAD` のときは「対象は `git diff <base>..HEAD`」のように書き添える。untracked のファイルがあれば、その一覧と「全文を読む」ことも書き添える。
 - 道具が付けた区分は、そのまま使う。
 
-入っていなければ（Codex など）、1 も金魚に viewpoints.md の観点を当てさせる。
+入っていなければ（Codex など）、1 も金魚に applying-review-viewpoints の観点を当てさせる。
 
 ### 金魚への依頼文
 
@@ -97,7 +97,7 @@ sh <skill のディレクトリ>/scripts/snapshot.sh
 | 差分の範囲（`git diff` に渡す引数）と、変えたファイルの一覧（untracked を含む） | 会話の履歴 |
 | 要件（dev-flow.md の「要件」。なければ依頼で示された要件） | 作者がそう書いた理由 |
 | 流儀のメモ（dev-flow.md の「流儀のメモ」） | |
-| 当てる観点と、viewpoints.md・guidelines/ のパス | |
+| 当てる観点と、applying-review-viewpoints の SKILL.md と、読むガイドラインのパス | |
 | 2回目以降: 前回の指摘、直さないと決めた指摘とその理由、前回のスナップショット | |
 
 `<観点ごとの絞り方>` には次を入れる。依頼文の絞り方が観点とずれると、その観点の指摘が出なくなるため。1体に複数の観点を当てるときは、観点ごとに行を分けて書く。
@@ -116,7 +116,7 @@ sh <skill のディレクトリ>/scripts/snapshot.sh
 変えたファイル: <一覧>
 要件: <…>
 流儀のメモ: <…>
-観点と重さ: <viewpoints.md のパス> の <観点>。確かめ方は <guidelines/ のパス>
+観点と重さ: <applying-review-viewpoints の SKILL.md のパス> の <観点>。確かめ方は <読むガイドラインのパス>
 前回のスナップショット: <ID>（2回目以降）
 前回の指摘: <…>（2回目以降）
 直さないと決めた指摘: <指摘と理由>。新しい根拠がなければ挙げ直さない

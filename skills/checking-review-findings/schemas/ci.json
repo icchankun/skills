@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CI failure verdict",
+  "description": "checking-review-findings が、落ちた CI を通して approve してよいかを判断して返す形。Codex の --output-schema に渡すので、全部の項目を required にする",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["approve", "reason"],
+  "properties": {
+    "approve": {
+      "description": "この PR が原因ではないと、ログ・差分・PR の作者の説明で裏付けられたときだけ true",
+      "type": "boolean"
+    },
+    "reason": {
+      "description": "そう判断した理由の1〜2文。approve が true のときはレビュー本文の締めにそのまま出る（例: 落ちているのは外部 API に依存するテストで、作者のコメントのとおりこの PR の差分とは関係がありません。）",
+      "type": "string"
+    }
+  }
+}
