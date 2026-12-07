@@ -15,12 +15,12 @@
       "type": ["string", "null"]
     },
     "checked": {
-      "description": "実際の値を追って確かめたこと（寸法、クエリ、境界値など）。レビュー本文の「確認したこと」に並べる。1回目だけで、2回目以降は空",
+      "description": "実際の値を追って確かめたこと（寸法、クエリ、境界値など）。レビュー本文の「確かめたこと」に並べる。1回目だけで、2回目以降は空",
       "type": "array",
       "items": { "type": "string" }
     },
     "not_flagged": {
-      "description": "気づいたが、コミットメッセージや PR の本文に意図が書かれているので指摘しなかったこと。どこに書かれていたかも書く。レビュー本文の「指摘しなかった点」に並べる",
+      "description": "気づいたが、コミットメッセージや PR の本文に意図が書かれているので指摘しなかったこと。どこに書かれていたかも書く。レビュー本文の「指摘しなかったこと」に並べる",
       "type": "array",
       "items": { "type": "string" }
     },
@@ -44,7 +44,7 @@
             "type": ["integer", "null"]
           },
           "title": { "description": "一文で結論（何がどうなるか）。一覧とインラインの1行目（[must] xxx の xxx）に出す", "type": "string" },
-          "body": { "description": "根拠と、起きる場面・再現する条件。line が null なら、レビュー本文の見出しの下にそのまま出す", "type": "string" },
+          "body": { "description": "根拠と、起きる場面・再現する条件。line が null なら、レビュー本文の「指摘」の一覧の下にそのまま出す", "type": "string" },
           "suggestion": { "description": "直し方の案。なければ null", "type": ["string", "null"] },
           "evidence": {
             "description": "根拠。該当するコードと、そう判断した理由。advisor が確かめるのに使い、PR には出さない",
@@ -63,11 +63,11 @@
         "properties": {
           "id": { "type": "string", "pattern": "^[0-9]+-[0-9]+$" },
           "status": {
-            "description": "resolved: 直った / explained: 作者の説明が妥当で直さなくてよい / unresolved: 残っている",
+            "description": "resolved: 直った / explained: 作者の説明が妥当で直さなくてよい / unresolved: 残っている / disputed: 作者が直さないと答えたが、理由が妥当でない（must と should だけ。人に回る）",
             "type": "string",
-            "enum": ["resolved", "explained", "unresolved"]
+            "enum": ["resolved", "explained", "unresolved", "disputed"]
           },
-          "note": { "description": "インラインのスレッドに返す1文。resolved は「〜で直っています」、explained は「〜で了解しました」、unresolved は「〜が残っています」の形で、句点は付けない", "type": "string" },
+          "note": { "description": "インラインのスレッドに返す1文。resolved は「〜で直っています」、explained は「〜で了解しました」、unresolved は「〜が残っています」、disputed は「〜とのことですが、〜のため直す必要があると考えています」の形で、句点は付けない", "type": "string" },
           "commit": { "description": "resolved のとき、直したコミットの短い SHA（commits.md から引く）。分からないときと、resolved 以外は null", "type": ["string", "null"] }
         }
       }
