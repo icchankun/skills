@@ -67,15 +67,7 @@ lockfile、生成されたファイル（`schema.rb` の自動で変わった行
 
 ### 3. 観点を当てる
 
-[references/viewpoints.md](references/viewpoints.md) の観点を、差分に関係するものだけ当てる。重さもそこに従う。
-
-観点を具体的に何で確かめるかは、ガイドラインに書いてある。差分に合うものだけを読む。関係のないガイドラインまで読むと、当てはまらない指摘が混ざるため。
-
-| ガイドライン | 読むとき |
-|---|---|
-| [references/guidelines/common.md](references/guidelines/common.md) | いつも |
-| [references/guidelines/backend.md](references/guidelines/backend.md) | サーバー側のコードを変えた（Ruby のファイル、`Gemfile`、`db/migrate`、`config/` など） |
-| [references/guidelines/terraform.md](references/guidelines/terraform.md) | Terraform のコードを変えた（`*.tf`、`*.tfvars`、`.terraform.lock.hcl`） |
+applying-review-viewpoints の観点を、差分に関係するものだけ当てる。重さもそこに従う。観点を具体的に何で確かめるかは、同じ skill のガイドラインのうち、差分に合うものだけを読む。
 
 見つけたものは、指摘にするか迷っても挙げる。絞るのは checking-review-findings の役割で、ここで落としたものは2回目に拾えない。ただし、次の「指摘から外すもの」に当たるものは挙げない。
 
@@ -86,7 +78,7 @@ lockfile、生成されたファイル（`schema.rb` の自動で変わった行
 
 ### 4. 指摘から外すもの
 
-[references/viewpoints.md](references/viewpoints.md) の「指摘にしないもの」に当たるものは指摘しない。
+applying-review-viewpoints の「指摘にしないもの」に当たるものは指摘しない。
 
 2回目以降は、`previous.json` に同じ指摘があるものも指摘しない。前回の指摘がどうなったかは checking-review-findings が見る。
 

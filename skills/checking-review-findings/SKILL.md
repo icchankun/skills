@@ -9,7 +9,7 @@ reviewer の指摘を、別の目で確かめる。reviewer の会話は持っ�
 
 レビューの2回目にあたる。reviewer は重さを問わず気になる点をすべて挙げてくるので、ここで批判的に見直し、本当に要る指摘だけに絞る。
 
-観点・重さ・ガイドライン（`references/`）と、返す JSON の形（`schemas/findings.json`）は reviewing-pull-requests が持つ。reviewer と同じ基準で確かめるため、ここには写さず、`<skill のディレクトリ>/../reviewing-pull-requests/` の下のものを読む。
+観点・重さ・ガイドラインは applying-review-viewpoints が、返す JSON の形（`schemas/findings.json`）は reviewing-pull-requests が持つ。reviewer と同じ基準で確かめるため、ここには写さず、それぞれを読む。
 
 ## 入力
 
@@ -39,12 +39,12 @@ must と should は、影響範囲を調べてから残す。この確認は省�
 |---|---|
 | 根拠どおりで、差分が原因の問題 | 残す |
 | コードを読むと起きない（別の場所で扱っている、前提が違う） | 落とす |
-| `<skill のディレクトリ>/../reviewing-pull-requests/references/viewpoints.md` の「指摘にしないもの」に当たる | 落とす |
+| applying-review-viewpoints の「指摘にしないもの」に当たる | 落とす |
 | 好みの範囲で、直さなくても困らない | 落とす |
 | history・past reviews の指摘で、`history.md` や `past_reviews.json` に根拠がない、または今回の差分に当てはまらない | 落とす |
 | ask で、コードを読めば意図が分かる | 落とす。分かった結果が問題なら、重さを直して残す |
 | ask で、答えがどちらでも判断が変わらない | 落とす |
-| 問題はあるが、重さが合っていない | `<skill のディレクトリ>/../reviewing-pull-requests/references/viewpoints.md` の基準と、ガイドライン（`<skill のディレクトリ>/../reviewing-pull-requests/references/guidelines/`）の項目に書いた重さで直す |
+| 問題はあるが、重さが合っていない | applying-review-viewpoints の基準と、そのガイドラインの項目に書いた重さで直す |
 | `line` が差分の hunk の外を指している | `line` を `null` にする |
 
 落としたものは `dropped` に、理由を1文で書く。問題が起きるかどうかで迷ったら残し、重さは軽いほうにする。要るかどうかで迷う好みの指摘は、残さない。

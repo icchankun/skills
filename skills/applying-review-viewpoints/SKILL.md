@@ -1,8 +1,19 @@
-# レビューの観点
+---
+name: applying-review-viewpoints
+description: コードレビューで差分に当てる観点・指摘の重さ（must / should / ask / nit / fyi）・指摘にしないもの・観点ごとの確かめ方のガイドラインをまとめた基準。reviewing-pull-requests・checking-review-findings・reviewing-git-diffs が、同じ基準で指摘を挙げ、確かめ、重さを決めるために読む。単独でレビューするときには使わず、レビューはそれらの skill から始める。
+---
 
-差分に当てる観点。reviewing-pull-requests と、reviewing-git-diffs が使う。checking-review-findings も、重さと指摘にしないものをここで確かめる。差分に関係する観点だけを当て、関係のない観点は飛ばす。
+# applying-review-viewpoints
 
-観点ごとに具体的に何を確かめるかは、[guidelines/](guidelines/) に書く。`common.md` はいつも、ほかは差分に合うものだけを読む。技術が増えたら、ファイルを足して reviewing-pull-requests の表に1行足す。
+差分に当てる観点。reviewing-pull-requests と reviewing-git-diffs が当て、checking-review-findings が重さと指摘にしないものを確かめる。基準を1か所に置くのは、挙げる側と確かめる側が別の基準で判断しないようにするため。差分に関係する観点だけを当て、関係のない観点は飛ばす。
+
+観点ごとに具体的に何を確かめるかは、ガイドラインに書く。差分に合うものだけを読む。関係のないガイドラインまで読むと、当てはまらない指摘が混ざるため。技術が増えたら、ファイルを足して次の表に1行足す。
+
+| ガイドライン | 読むとき |
+|---|---|
+| [references/guidelines/common.md](references/guidelines/common.md) | いつも |
+| [references/guidelines/backend.md](references/guidelines/backend.md) | サーバー側のコードを変えた（Ruby のファイル、`Gemfile`、`db/migrate`、`config/` など） |
+| [references/guidelines/terraform.md](references/guidelines/terraform.md) | Terraform のコードを変えた（`*.tf`、`*.tfvars`、`.terraform.lock.hcl`） |
 
 | 観点 | 当てるとき | 見ること |
 |---|---|---|
