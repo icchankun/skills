@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>題（2〜4語）</title>
+<!--
+使い方
+1. 頼んだ人が示した見出しか、page-outlines.md の型の見出しの並びに、h2 と目次を差し替える。h2 のすぐ下の .ans に、その問いへの答えを1文で書く。下の見出しは説明型の例。
+2. 章ごとに図を1枚選び、コメントの所に写す。図が要らない章は表（.tbl）か文にする。
+3. diagram:css・diagram:defs・diagram:js・motion:css・motion:js は diagram-templates.html から写したもの。中身を変えない。続けて動く図（move-）を使わないページでは、motion:css と motion:js を消す。page:js は目次の印を付けるもので、消さない。
+4. 色は :root のトークンだけを使い、役割は page-outlines.md の「色の役割」に従う。
+5. 書き終えたら、このコメントと、使わなかった章とコメントを消す。
+-->
+<style>
+/* diagram:css start — 図をページに入れるときは、この範囲をそのまま写す */
+:root{color-scheme:light dark;--page:#f5f7f9;--card:#ffffff;--rule:#e0e6ec;--ink:#1a1e23;--ink-2:#56606b;--line:#0068a3;--fill:#e5f0f7;--fill-2:#cfe3f0;--key:#a84800;--key-bg:#fbe6d6;--font:"Hiragino Sans","Noto Sans JP","BIZ UDPGothic",sans-serif;--mono:"SFMono-Regular",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--page:#121418;--card:#1a1d23;--rule:#2b2f37;--ink:#e6e8ec;--ink-2:#a0a6b1;--line:#56b4e9;--fill:#172a36;--fill-2:#1d3646;--key:#e69f00;--key-bg:#3a2a10}}
+.dg{margin:12px 0 0;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:8px 0 0}
+.dg .scroll{overflow-x:auto}
+.dg svg{display:block;width:100%;max-width:660px;height:auto;margin:0 auto}
+.dg figcaption{padding:4px 16px 10px;font-size:15px;color:var(--ink)}
+.dg text{font-family:var(--font)}
+.b{fill:var(--fill);stroke:var(--line);stroke-width:1.5}
+.b2{fill:var(--fill-2);stroke:var(--line);stroke-width:1.5}
+.ba{fill:var(--key-bg);stroke:var(--key);stroke-width:2}
+.paper{fill:var(--card)} .dot{fill:var(--ink-2)}
+.badge{fill:var(--card);stroke:var(--line);stroke-width:1.5} .badge-a{fill:var(--card);stroke:var(--key);stroke-width:2}
+.ln{fill:none;stroke:var(--line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.ln.thin{stroke:var(--rule);stroke-width:1.5} .ln.la{stroke:var(--key);stroke-width:2.25}
+.dash{stroke-dasharray:6 6} .dash-box{stroke-dasharray:8 7;fill:none}
+.t{fill:var(--ink);font-size:16px;font-weight:700} .s{fill:var(--ink-2);font-size:14px}
+.h{fill:var(--ink);font-size:22px;font-weight:700} .xl{fill:var(--ink);font-size:36px;font-weight:700}
+.n{fill:var(--ink);font-size:14px;font-weight:700} .ta{fill:var(--key)} .mono{font-family:var(--mono)}
+.vc{fill:var(--fill-2);fill-opacity:.55;stroke:var(--line);stroke-width:1.5}
+.ic{color:var(--line)} .ica{color:var(--key)}
+/* diagram:css end */
+/* motion:css start — 続けて動く図（.dg.mv）を使うときだけ写す。動きは要素の data-s・data-in・data-at・data-out・data-path で書き、motion:js が組み立てる */
+.js .mv [data-s]{opacity:0}
+.mv svg [data-s],.mv svg [data-path]{transform-box:fill-box;transform-origin:center}
+.js .mv>figcaption{display:none}
+.mv{container-type:inline-size}
+@container (min-width:560px){.mv-in{display:grid;grid-template-columns:minmax(200px,240px) 1fr;align-items:center}}
+.mv-nav{display:flex;flex-direction:column;gap:4px;padding:8px 12px}
+.mv-nav button{font:inherit;font-size:15px;line-height:1.5;text-align:left;padding:7px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+.mv-step{position:relative;overflow:hidden}
+.mv-step span{font-weight:700;color:var(--line);margin-right:4px}
+.mv-step[aria-current]{background:var(--fill);border-color:var(--line);font-weight:700}
+.mv-step i{position:absolute;left:0;bottom:0;width:100%;height:3px;background:var(--line);transform-origin:left;transform:scaleX(0)}
+.mv-nav .mv-arw{align-self:flex-start;color:var(--ink-2)}
+.dev{fill:var(--card);stroke:var(--ink-2);stroke-width:2} .fld{fill:var(--card);stroke:var(--ink-2);stroke-width:1.25}
+.ptr{fill:var(--ink);stroke:var(--card);stroke-width:1.5} .rip{fill:none;stroke:var(--key);stroke-width:3}
+.tip{fill:var(--key);fill-opacity:.35;stroke:var(--key);stroke-width:2} .dg svg.one{max-width:330px} .dg svg.stage{max-width:480px}
+.mv-list{margin:0;padding-left:1.5em}.mv-list li{margin:2px 0}
+/* motion:css end */
+/* page:css start — ページの枠。色は上の :root のトークンだけを使う */
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.8}
+main{max-width:880px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:28px;line-height:1.4;margin:0 0 12px}
+.lead{font-size:18px;margin:0 0 24px}
+.toc{position:sticky;top:0;z-index:3;margin:0 -20px;padding:8px 20px;background:var(--page);border-bottom:1px solid var(--rule)}
+.toc ol{display:flex;gap:4px 20px;margin:0;padding:0;list-style:none;overflow-x:auto;white-space:nowrap;counter-reset:toc}
+.toc li{counter-increment:toc;font-size:14px}
+.toc li::before{content:counter(toc) ". ";color:var(--ink-2)}
+.toc a{color:var(--line);text-decoration:none}
+.toc a[aria-current]{color:var(--ink);font-weight:700}
+@media (min-width:1420px){
+  .toc{position:fixed;top:40px;left:calc(50% - 440px - 250px);width:220px;margin:0;padding:0;border:0;background:none}
+  .toc ol{display:block;white-space:normal;overflow:visible}
+  .toc li{margin:0 0 10px;line-height:1.5}
+}
+section{margin-top:44px;scroll-margin-top:56px}
+h2{font-size:22px;line-height:1.5;margin:0}
+section>p{margin:14px 0 0}
+.ans{margin:8px 0 0;font-size:17px;font-weight:600;line-height:1.7}
+.note{color:var(--ink-2);font-size:14px}
+.key{color:var(--key);font-weight:700}
+.tbl{margin-top:16px;overflow-x:auto;background:var(--card);border:1px solid var(--rule);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th,td{padding:10px 14px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--fill);font-weight:700}
+tr:last-child td{border-bottom:0}
+code{font-family:var(--mono);font-size:.9em;background:var(--fill);padding:1px 5px;border-radius:4px}
+pre{margin:12px 0 0;padding:12px 16px;background:var(--card);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.7}pre code{background:none;padding:0;font-size:inherit}/* page:css end */
+</style>
+</head>
+<body>
+<!-- diagram:defs start -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="var(--line)"/></marker>
+<marker id="ara" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="var(--key)"/></marker>
+<marker id="ara-s" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><circle cx="5" cy="5" r="4" fill="var(--key)"/></marker>
+<!-- アイコンは Lucide（ISC License, lucide.dev）の形を写したもの -->
+<symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" /></symbol>
+<symbol id="i-smartphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></symbol>
+<symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2" /> <rect width="20" height="8" x="2" y="14" rx="2" ry="2" /> <line x1="6" x2="6.01" y1="6" y2="6" /> <line x1="6" x2="6.01" y1="18" y2="18" /></symbol>
+<symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3" /> <path d="M3 5v14a9 3 0 0 0 18 0V5" /> <path d="M3 12a9 3 0 0 0 18 0" /></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" /></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /></symbol>
+<symbol id="i-hard-drive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16h.01" /> <path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /> <path d="M21.946 12.013H2.054" /> <path d="M6 16h.01" /></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></symbol>
+<symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" /> <path d="m4 17 6-6-6-6" /></symbol>
+<symbol id="i-key-round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v2" /> <path d="M12 2v2" /> <path d="M17 20v2" /> <path d="M17 2v2" /> <path d="M2 12h2" /> <path d="M2 17h2" /> <path d="M2 7h2" /> <path d="M20 12h2" /> <path d="M20 17h2" /> <path d="M20 7h2" /> <path d="M7 20v2" /> <path d="M7 2v2" /> <rect x="4" y="4" width="16" height="16" rx="2" /> <rect x="8" y="8" width="8" height="8" rx="1" /></symbol>
+<symbol id="i-message-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /></symbol>
+<symbol id="i-layout-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></symbol>
+<symbol id="i-chart-column" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></symbol>
+<symbol id="i-credit-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2" /> <line x1="2" x2="22" y1="10" y2="10" /> <path d="M6 14h2" /></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></symbol>
+<symbol id="i-git-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6a9 9 0 0 0-9 9V3" /> <circle cx="18" cy="6" r="3" /> <circle cx="6" cy="18" r="3" /></symbol>
+<symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /> <path d="m3.3 7 8.7 5 8.7-5" /> <path d="M12 22V12" /></symbol>
+</defs></svg>
+<!-- diagram:defs end -->
+<main>
+<h1>題（2〜4語）</h1>
+<p class="lead">結論を1文で書く。</p>
+<!-- ここに、どういう事象かを先に見せる冒頭の概要（move-06）を置いてよい。置いたときは、下の目次（nav.toc）を消す -->
+<nav class="toc" aria-label="目次"><ol>
+  <li><a href="#s1">何をするものか</a></li>
+  <li><a href="#s2">どこで動くか</a></li>
+  <li><a href="#s3">1回の処理はどう流れるか</a></li>
+  <li><a href="#s4">どこで失敗し、どうなるか</a></li>
+  <li><a href="#s5">変えるとどこに効くか</a></li>
+</ol></nav>
+<section id="s1">
+  <h2>何をするものか</h2>
+  <p class="ans">この見出しの問いへの答えを1文で書く。</p>
+  <!-- 図: diagram-index.md の「図の選び方」で選び、diagram-templates.html の d:ID の範囲を写す -->
+  <p>図で分からないことだけを2〜3文で書く。</p>
+</section>
+<section id="s2">
+  <h2>どこで動くか</h2>
+  <p class="ans">この見出しの問いへの答えを1文で書く。</p>
+  <!-- 図: diagram-index.md の「図の選び方」で選び、diagram-templates.html の d:ID の範囲を写す -->
+  <p>図で分からないことだけを2〜3文で書く。</p>
+</section>
+<section id="s3">
+  <h2>1回の処理はどう流れるか</h2>
+  <p class="ans">この見出しの問いへの答えを1文で書く。</p>
+  <!-- 図: diagram-index.md の「図の選び方」で選び、diagram-templates.html の d:ID の範囲を写す -->
+  <p>図で分からないことだけを2〜3文で書く。</p>
+</section>
+<section id="s4">
+  <h2>どこで失敗し、どうなるか</h2>
+  <p class="ans">この見出しの問いへの答えを1文で書く。</p>
+  <!-- 図: diagram-index.md の「図の選び方」で選び、diagram-templates.html の d:ID の範囲を写す -->
+  <p>図で分からないことだけを2〜3文で書く。</p>
+</section>
+<section id="s5">
+  <h2>変えるとどこに効くか</h2>
+  <p class="ans">この見出しの問いへの答えを1文で書く。</p>
+  <!-- 図: diagram-index.md の「図の選び方」で選び、diagram-templates.html の d:ID の範囲を写す -->
+  <div class="tbl"><table>
+    <thead><tr><th>変える所</th><th>効く所</th><th>確かめ方</th></tr></thead>
+    <tbody><tr><td>…</td><td>…</td><td>…</td></tr></tbody>
+  </table></div>
+</section>
+</main>
+<!-- diagram:js start -->
+<script>
+document.documentElement.classList.add('js');
+</script>
+<!-- diagram:js end -->
+<!-- motion:js start -->
+<script>
+/* data-s="2" か "2-4"：その場面のあいだ出す。data-in：出方（fade・up・down・left・right・pop・type・tap）。data-at：場面の中で出し始める所（0〜1）。data-out：消え方（fade・left・none）。data-path="1@0 x,y; 2@.5 x,y"：場面@場面の中の所 で、その位置へ動かす。figure の：場面のボタンの短い言葉。data-once：くり返さずに1回だけ流し、最後の場面で止める */
+(()=>{const E='cubic-bezier(.3,.9,.3,1)',rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HID={fade:{opacity:0},up:{opacity:0,transform:'translateY(24px)'},down:{opacity:0,transform:'translateY(-24px)'},left:{opacity:0,transform:'translateX(40px)'},right:{opacity:0,transform:'translateX(-40px)'},pop:{opacity:0,transform:'scale(0)'},type:{opacity:1,clipPath:'inset(0 100% 0 0)'}};
+const OUT={fade:{opacity:0},left:{opacity:0,transform:'translateX(-40px)'},none:{}};
+document.querySelectorAll('.mv').forEach(f=>{const els=[...f.querySelectorAll('[data-s],[data-path]')];
+const n=Math.max(...els.filter(e=>e.dataset.s).map(e=>+e.dataset.s.split('-').pop())),ms=+(f.dataset.ms||1400),T=n*ms,anims=[],once='once' in f.dataset,cap=f.querySelector('figcaption'),labels=cap?[...cap.querySelectorAll('[data-s]')].map(x=>x.textContent.replace(/^\d+\.\s*/,'')):[];
+let vis=false,mode=rm?'hold':'auto',stopAt=0;
+const off=t=>Math.min(1,Math.max(0,t/T)),add=(e,kf)=>anims.push(e.animate(kf,{duration:T,iterations:once?1:Infinity,fill:'both'}));
+els.forEach(e=>{const s=e.dataset.s;
+if(s){const [a,b=a]=s.split('-').map(Number),type=e.dataset.in||'fade',t0=(a-1+(+e.dataset.at||0))*ms;
+if(type==='tap')add(e,[{offset:0,opacity:0},{offset:off(t0),opacity:0,transform:'scale(.3)',easing:'ease-out'},{offset:off(t0+1),opacity:1,transform:'scale(.3)',easing:'ease-out'},{offset:off(t0+800),opacity:0,transform:'scale(1.8)'},{offset:1,opacity:0,transform:'scale(1.8)'}]);
+else{const ex=once&&b===n&&!e.dataset.out?{}:OUT[e.dataset.out||'fade'],h={...HID[type]};if(ex.transform&&!h.transform)h.transform='none';const sh=Object.fromEntries(Object.keys(h).map(k=>[k,k==='opacity'?1:k==='transform'?'none':'inset(0 0% 0 0)'])),o={...sh,...ex},d=type==='type'?ms*.5:450,t1=Math.max(t0+d,b*ms-300);
+add(e,[{offset:0,...h},{offset:off(t0),...h,easing:type==='type'?'steps(6,end)':E},{offset:off(t0+d),...sh},{offset:off(t1),...sh},{offset:off(t1+300),...o},{offset:1,...o}])}}
+if(e.dataset.path){const p=e.dataset.path.split(';').map(q=>{const [w,xy]=q.trim().split(' '),[sc,fr=0]=w.split('@').map(Number);return {offset:off((sc-1+fr)*ms),transform:'translate('+xy.replace(',','px,')+'px)',easing:E}});add(e,[{...p[0],offset:0},...p,{...p.at(-1),offset:1}])}});
+const now=()=>{const t=anims[0]?+anims[0].currentTime||0:0;return once?Math.min(t,T-1):t%T},cur=()=>Math.min(n-1,Math.floor(now()/ms));
+const seek=t=>anims.forEach(a=>a.currentTime=t),run=()=>anims.forEach(a=>vis&&mode!=='hold'?a.play():a.pause());
+const mk=(html,label,cls)=>{const b=document.createElement('button');b.type='button';b.innerHTML=html;if(label)b.setAttribute('aria-label',label);if(cls)b.className=cls;return b};
+const nav=document.createElement('div');nav.className='mv-nav';
+const pause=mk('','','mv-arw');
+pause.onclick=()=>{if(mode==='hold'){if(once&&now()>=T-1)seek(0);mode='auto'}else mode='hold';run()};
+const steps=[...Array(n)].map((_,i)=>{const b=mk('<span>'+(i+1)+'</span>'+(labels[i]?' '+labels[i]:'')+'<i></i>',(i+1)+'場面目'+(labels[i]?'：'+labels[i]:''),'mv-step');b.onclick=()=>step(i);return b});
+const step=i=>{i=(i+n)%n;if(rm){mode='hold';seek((i+1)*ms-320)}else{mode='auto';seek(i*ms)}run()};
+nav.append(...steps,pause);
+nav.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(cur()+(e.key==='ArrowLeft'?-1:1))}});
+const box=document.createElement('div');box.className='mv-in';while(f.firstChild)box.append(f.firstChild);if(cap)f.append(cap);f.append(box);box.prepend(nav);
+const paint=()=>{const t=now(),c=cur(),stop=mode==='hold'||(once&&t>=T-1);pause.textContent=stop?'▶':'❚❚';pause.setAttribute('aria-label',stop?'再生':'一時停止');steps.forEach((b,i)=>{i===c?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current');b.lastChild.style.transform='scaleX('+(i<c?1:i===c?Math.min(1,(t-i*ms)/ms):0)+')'})};
+(function loop(){if(vis){paint()}requestAnimationFrame(loop)})();
+if(rm)seek(once?T:ms-320);
+new IntersectionObserver(([e])=>{vis=e.isIntersecting;run();paint()},{threshold:.35}).observe(f);run()})})();
+</script>
+<!-- motion:js end -->
+<!-- page:js start — 目次で、いま読んでいる章に印を付ける -->
+<script>
+(()=>{const ls=[...document.querySelectorAll('.toc a')];const o=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;ls.forEach(a=>{const on=a.hash==='#'+e.target.id;a.toggleAttribute('aria-current',on);if(on)a.closest('ol').scrollLeft=a.parentElement.offsetLeft-20})}),{rootMargin:'-20% 0px -70% 0px'});document.querySelectorAll('main section[id]').forEach(s=>o.observe(s))})();
+</script>
+<!-- page:js end -->
+</body>
+</html>

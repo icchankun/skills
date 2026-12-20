@@ -1,0 +1,1317 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>図解の一覧</title>
+<!--
+図解の一覧（AI 向けの使い方）
+1. 探す: references/diagram-index.md を読み、ID を決める。この HTML でも、figure の data-type（型）・data-shape（形）・data-use（使う場面）・data-keywords で探せる。
+2. 図を1枚取り出す: 「d:ID」の目印のコメントから「/d:ID」の目印のコメントまでを写す。コマンドは diagram-index.md の冒頭にある。
+3. ページに1回だけ写す: style の中の diagram:css の範囲、body の diagram:defs の範囲（矢印とアイコンの定義）、diagram:js の範囲（続けて動く図 move- を使うときだけ）。動くのは move- だけで、ほかの図は動かない。
+4. 書きかえるのは svg の text と figcaption だけ。箱の位置・矢印・強調（class が ba・ta・la のもの）は変えない。強調は1枚に1か所。
+5. 箱の名前を変えたら、その箱の use の href（#i-database など）も合う名前に変える。
+-->
+<style>
+/* diagram:css start — 図をページに入れるときは、この範囲をそのまま写す */
+:root{color-scheme:light dark;--page:#f5f7f9;--card:#ffffff;--rule:#e0e6ec;--ink:#1a1e23;--ink-2:#56606b;--line:#0068a3;--fill:#e5f0f7;--fill-2:#cfe3f0;--key:#a84800;--key-bg:#fbe6d6;--font:"Hiragino Sans","Noto Sans JP","BIZ UDPGothic",sans-serif;--mono:"SFMono-Regular",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--page:#121418;--card:#1a1d23;--rule:#2b2f37;--ink:#e6e8ec;--ink-2:#a0a6b1;--line:#56b4e9;--fill:#172a36;--fill-2:#1d3646;--key:#e69f00;--key-bg:#3a2a10}}
+.dg{margin:12px 0 0;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:8px 0 0}
+.dg .scroll{overflow-x:auto}
+.dg svg{display:block;width:100%;max-width:660px;height:auto;margin:0 auto}
+.dg figcaption{padding:4px 16px 10px;font-size:15px;color:var(--ink)}
+.dg text{font-family:var(--font)}
+.b{fill:var(--fill);stroke:var(--line);stroke-width:1.5}
+.b2{fill:var(--fill-2);stroke:var(--line);stroke-width:1.5}
+.ba{fill:var(--key-bg);stroke:var(--key);stroke-width:2}
+.paper{fill:var(--card)} .dot{fill:var(--ink-2)}
+.badge{fill:var(--card);stroke:var(--line);stroke-width:1.5} .badge-a{fill:var(--card);stroke:var(--key);stroke-width:2}
+.ln{fill:none;stroke:var(--line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.ln.thin{stroke:var(--rule);stroke-width:1.5} .ln.la{stroke:var(--key);stroke-width:2.25}
+.dash{stroke-dasharray:6 6} .dash-box{stroke-dasharray:8 7;fill:none}
+.t{fill:var(--ink);font-size:16px;font-weight:700} .s{fill:var(--ink-2);font-size:14px}
+.h{fill:var(--ink);font-size:22px;font-weight:700} .xl{fill:var(--ink);font-size:36px;font-weight:700}
+.n{fill:var(--ink);font-size:14px;font-weight:700} .ta{fill:var(--key)} .mono{font-family:var(--mono)}
+.vc{fill:var(--fill-2);fill-opacity:.55;stroke:var(--line);stroke-width:1.5}
+.ic{color:var(--line)} .ica{color:var(--key)}
+/* diagram:css end */
+/* motion:css start — 続けて動く図（.dg.mv）を使うときだけ写す。動きは要素の data-s・data-in・data-at・data-out・data-path で書き、motion:js が組み立てる */
+.js .mv [data-s]{opacity:0}
+.mv svg [data-s],.mv svg [data-path]{transform-box:fill-box;transform-origin:center}
+.js .mv>figcaption{display:none}
+.mv{container-type:inline-size}
+@container (min-width:560px){.mv-in{display:grid;grid-template-columns:minmax(200px,240px) 1fr;align-items:center}}
+.mv-nav{display:flex;flex-direction:column;gap:4px;padding:8px 12px}
+.mv-nav button{font:inherit;font-size:15px;line-height:1.5;text-align:left;padding:7px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+.mv-step{position:relative;overflow:hidden}
+.mv-step span{font-weight:700;color:var(--line);margin-right:4px}
+.mv-step[aria-current]{background:var(--fill);border-color:var(--line);font-weight:700}
+.mv-step i{position:absolute;left:0;bottom:0;width:100%;height:3px;background:var(--line);transform-origin:left;transform:scaleX(0)}
+.mv-nav .mv-arw{align-self:flex-start;color:var(--ink-2)}
+.dev{fill:var(--card);stroke:var(--ink-2);stroke-width:2} .fld{fill:var(--card);stroke:var(--ink-2);stroke-width:1.25}
+.ptr{fill:var(--ink);stroke:var(--card);stroke-width:1.5} .rip{fill:none;stroke:var(--key);stroke-width:3}
+.tip{fill:var(--key);fill-opacity:.35;stroke:var(--key);stroke-width:2} .dg svg.one{max-width:330px} .dg svg.stage{max-width:480px}
+.mv-list{margin:0;padding-left:1.5em}.mv-list li{margin:2px 0}
+/* motion:css end */
+section[data-type="続けて動く"] .grid{grid-template-columns:1fr}
+/* 一覧のページだけで使う */
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font);line-height:1.7}
+main{max-width:1240px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:26px;margin:0 0 4px} h2{font-size:18px;margin:40px 0 12px}
+.lead{color:var(--ink-2);margin:0 0 8px;max-width:820px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:12px 14px 14px}
+.card .dg{margin:0;border:0;padding:0}
+.card .dg .scroll svg{min-width:0!important}
+.card .dg figcaption{padding:4px 0 0;font-size:13px;color:var(--ink-2)}
+.card h3{margin:10px 0 2px;font-size:16px}
+.card p{margin:0;font-size:13.5px;color:var(--ink-2)}
+.card code{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+</style></head>
+<body><main>
+<!-- diagram:defs start -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="var(--line)"/></marker>
+<marker id="ara" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="var(--key)"/></marker>
+<marker id="ara-s" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><circle cx="5" cy="5" r="4" fill="var(--key)"/></marker>
+<!-- アイコンは Lucide（ISC License, lucide.dev）の形を写したもの -->
+<symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" /></symbol>
+<symbol id="i-smartphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></symbol>
+<symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2" /> <rect width="20" height="8" x="2" y="14" rx="2" ry="2" /> <line x1="6" x2="6.01" y1="6" y2="6" /> <line x1="6" x2="6.01" y1="18" y2="18" /></symbol>
+<symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3" /> <path d="M3 5v14a9 3 0 0 0 18 0V5" /> <path d="M3 12a9 3 0 0 0 18 0" /></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" /></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /></symbol>
+<symbol id="i-hard-drive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16h.01" /> <path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /> <path d="M21.946 12.013H2.054" /> <path d="M6 16h.01" /></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></symbol>
+<symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" /> <path d="m4 17 6-6-6-6" /></symbol>
+<symbol id="i-key-round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v2" /> <path d="M12 2v2" /> <path d="M17 20v2" /> <path d="M17 2v2" /> <path d="M2 12h2" /> <path d="M2 17h2" /> <path d="M2 7h2" /> <path d="M20 12h2" /> <path d="M20 17h2" /> <path d="M20 7h2" /> <path d="M7 20v2" /> <path d="M7 2v2" /> <rect x="4" y="4" width="16" height="16" rx="2" /> <rect x="8" y="8" width="8" height="8" rx="1" /></symbol>
+<symbol id="i-message-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /></symbol>
+<symbol id="i-layout-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></symbol>
+<symbol id="i-chart-column" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></symbol>
+<symbol id="i-credit-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2" /> <line x1="2" x2="22" y1="10" y2="10" /> <path d="M6 14h2" /></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></symbol>
+<symbol id="i-git-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6a9 9 0 0 0-9 9V3" /> <circle cx="18" cy="6" r="3" /> <circle cx="6" cy="18" r="3" /></symbol>
+<symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /> <path d="m3.3 7 8.7 5 8.7-5" /> <path d="M12 22V12" /></symbol>
+</defs></svg>
+<!-- diagram:defs end -->
+<h1>図解の一覧</h1>
+<p class="lead">エンジニアが他の職種に説明する資料と、実装の中身の解説資料に使う図の見本。朱色は要の部分で、使うときは1枚に1か所だけ。同じ重さのものを並べる図には使わない。</p>
+<section data-type="仕組み">
+<h2>仕組み</h2>
+<div class="grid">
+<article class="card">
+<!-- d:sys-01 -->
+<figure class="dg" id="sys-01" data-type="仕組み" data-shape="シーケンス図" data-use="API の呼び出しの順番、認証の流れ" data-keywords="シーケンス,API,呼び出し,順番,認証,ログイン">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="ログインの流れ">
+<rect class="b2" x="15" y="14" width="150" height="44" rx="10"/><use href="#i-monitor" class="ic" x="60" y="26" width="20" height="20"/><text class="t" x="103" y="42" text-anchor="middle">画面</text><path class="ln thin dash" d="M90 58 V300"/><rect class="b2" x="195" y="14" width="150" height="44" rx="10"/><use href="#i-server" class="ic" x="241.7" y="26" width="20" height="20"/><text class="t" x="283" y="42" text-anchor="middle">API</text><path class="ln thin dash" d="M270 58 V300"/><rect class="b2" x="375" y="14" width="150" height="44" rx="10"/><use href="#i-shield-check" class="ic" x="386" y="26" width="20" height="20"/><text class="t" x="463" y="42" text-anchor="middle">認証サーバー</text><path class="ln thin dash" d="M450 58 V300"/><rect class="b2" x="555" y="14" width="150" height="44" rx="10"/><use href="#i-database" class="ic" x="606.8" y="26" width="20" height="20"/><text class="t" x="643" y="42" text-anchor="middle">DB</text><path class="ln thin dash" d="M630 58 V300"/><path class="ln" d="M96 92 H262" marker-end="url(#ar)"/><text class="s" x="180" y="84" text-anchor="middle">ID とパスワード</text><path class="ln" d="M276 130.33333333333334 H442" marker-end="url(#ar)"/><text class="s" x="360" y="122.33333333333334" text-anchor="middle">確かめる</text><path class="ln" d="M456 168.66666666666669 H622" marker-end="url(#ar)"/><text class="s" x="540" y="160.66666666666669" text-anchor="middle">利用者を読む</text><path class="ln dash" d="M444 207 H278" marker-end="url(#ar)"/><text class="s" x="360" y="199" text-anchor="middle">トークン</text><path class="ln dash" d="M264 245.33333333333334 H98" marker-end="url(#ar)"/><text class="s" x="180" y="237.33333333333334" text-anchor="middle">トークンを返す</text><path class="ln la" d="M96 283.6666666666667 H262" marker-end="url(#ara)"/><text class="s ta" x="180" y="275.6666666666667" text-anchor="middle">トークンつきで呼ぶ</text>
+  </svg></div>
+  <figcaption>トークンを確かめるのは API で、画面は持つだけ</figcaption>
+</figure>
+<!-- /d:sys-01 -->
+<h3>シーケンス図</h3>
+<p>使う場面：API の呼び出しの順番、認証の流れ</p>
+<code>sys-01</code>
+</article>
+<article class="card">
+<!-- d:sys-02 -->
+<figure class="dg" id="sys-02" data-type="仕組み" data-shape="状態遷移図" data-use="注文やジョブの状態がどう変わるか" data-keywords="状態,遷移,ステータス,ステートマシン,注文,ジョブ">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="注文の状態">
+<path class="ln" d="M181 90 L288 90" marker-end="url(#ar)"/><text class="s" x="235" y="82" text-anchor="middle">支払う</text><path class="ln" d="M431 90 L538 90" marker-end="url(#ar)"/><text class="s" x="485" y="82" text-anchor="middle">発送する</text><path class="ln" d="M610 121 L610 218" marker-end="url(#ar)"/><text class="s" x="610" y="162" text-anchor="middle">届く</text><path class="ln" d="M134.21875 121 L210 218" marker-end="url(#ar)"/><text class="s" x="172.5" y="162" text-anchor="middle">取り消す</text><path class="ln" d="M335.78125 121 L260 218" marker-end="url(#ar)"/><text class="s" x="297.5" y="162" text-anchor="middle">取り消す</text><rect class="b" x="45" y="65" width="130" height="50" rx="25"/><text class="t" x="110" y="96" text-anchor="middle">受付</text><rect class="b" x="295" y="65" width="130" height="50" rx="25"/><text class="t" x="360" y="96" text-anchor="middle">支払い済み</text><rect class="ba" x="545" y="65" width="130" height="50" rx="25"/><text class="t ta" x="610" y="96" text-anchor="middle">発送済み</text><rect class="b" x="170" y="225" width="130" height="50" rx="25"/><text class="t" x="235" y="256" text-anchor="middle">取り消し</text><rect class="b" x="545" y="225" width="130" height="50" rx="25"/><text class="t" x="610" y="256" text-anchor="middle">完了</text>
+  </svg></div>
+  <figcaption>取り消せるのは、発送の前まで</figcaption>
+</figure>
+<!-- /d:sys-02 -->
+<h3>状態遷移図</h3>
+<p>使う場面：注文やジョブの状態がどう変わるか</p>
+<code>sys-02</code>
+</article>
+<article class="card">
+<!-- d:sys-03 -->
+<figure class="dg" id="sys-03" data-type="仕組み" data-shape="システム構成図" data-use="どこで何が動いているか" data-keywords="構成図,アーキテクチャ,システム,サーバー,インフラ">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="サービスの構成">
+<text class="s" x="40" y="70.66666666666666" text-anchor="start">使う人</text><rect class="b" x="272" y="28" width="150" height="63.33333333333333" rx="10"/><use href="#i-globe" class="ic" x="300" y="49.66666666666666" width="20" height="20"/><text class="t" x="360" y="65.66666666666666" text-anchor="middle">ブラウザ</text><rect class="b" x="438" y="28" width="150" height="63.33333333333333" rx="10"/><use href="#i-smartphone" class="ic" x="474.5" y="49.66666666666666" width="20" height="20"/><text class="t" x="526" y="65.66666666666666" text-anchor="middle">アプリ</text><path class="ln" d="M430 93.33333333333333 V119.33333333333333" marker-end="url(#ar)"/><text class="s" x="40" y="164" text-anchor="start">窓口</text><rect class="ba" x="355" y="121.33333333333333" width="150" height="63.33333333333333" rx="10"/><use href="#i-server" class="ic ica" x="401.7" y="143" width="20" height="20"/><text class="t ta" x="443" y="159" text-anchor="middle">API</text><path class="ln" d="M430 186.66666666666666 V212.66666666666666" marker-end="url(#ar)"/><text class="s" x="40" y="257.3333333333333" text-anchor="start">裏側</text><rect class="b" x="189" y="214.66666666666666" width="150" height="63.33333333333333" rx="10"/><use href="#i-database" class="ic" x="240.8" y="236.33333333333331" width="20" height="20"/><text class="t" x="277" y="252.33333333333331" text-anchor="middle">DB</text><rect class="b" x="355" y="214.66666666666666" width="150" height="63.33333333333333" rx="10"/><use href="#i-inbox" class="ic" x="391.5" y="236.33333333333331" width="20" height="20"/><text class="t" x="443" y="252.33333333333331" text-anchor="middle">キュー</text><rect class="b" x="521" y="214.66666666666666" width="150" height="63.33333333333333" rx="10"/><use href="#i-hard-drive" class="ic" x="540.5" y="236.33333333333331" width="20" height="20"/><text class="t" x="609" y="252.33333333333331" text-anchor="middle">ストレージ</text>
+  </svg></div>
+  <figcaption>お客さまの操作は、すべて API を通る</figcaption>
+</figure>
+<!-- /d:sys-03 -->
+<h3>システム構成図</h3>
+<p>使う場面：どこで何が動いているか</p>
+<code>sys-03</code>
+</article>
+<article class="card">
+<!-- d:sys-04 -->
+<figure class="dg" id="sys-04" data-type="仕組み" data-shape="ER 図（主なテーブル）" data-use="データのつながりと、変更が及ぶ範囲" data-keywords="ER,テーブル,データベース,リレーション,スキーマ">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="注文まわりのテーブル">
+<path class="ln" d="M210 80 C242.5 80 242.5 80 275 80"/><text class="s ta" x="224" y="72" text-anchor="middle">1</text><text class="s ta" x="261" y="72" text-anchor="middle">多</text><path class="ln" d="M445 80 C477.5 80 477.5 160 510 160"/><text class="s ta" x="459" y="72" text-anchor="middle">1</text><text class="s ta" x="496" y="152" text-anchor="middle">多</text><rect class="b" x="40" y="40" width="170" height="132" rx="8"/><rect class="b2" x="40" y="40" width="170" height="38" rx="8"/><text class="t mono" x="125" y="65" text-anchor="middle">users</text><text class="s mono" x="54" y="104" text-anchor="start">id</text><text class="s mono" x="54" y="132" text-anchor="start">name</text><text class="s mono" x="54" y="160" text-anchor="start">email</text><rect class="ba" x="275" y="40" width="170" height="132" rx="8"/><rect class="b2" x="275" y="40" width="170" height="38" rx="8"/><text class="t mono" x="360" y="65" text-anchor="middle">orders</text><text class="s mono" x="289" y="104" text-anchor="start">id</text><text class="s mono" x="289" y="132" text-anchor="start">user_id</text><text class="s mono" x="289" y="160" text-anchor="start">status</text><rect class="b" x="510" y="120" width="170" height="132" rx="8"/><rect class="b2" x="510" y="120" width="170" height="38" rx="8"/><text class="t mono" x="595" y="145" text-anchor="middle">items</text><text class="s mono" x="524" y="184" text-anchor="start">id</text><text class="s mono" x="524" y="212" text-anchor="start">order_id</text><text class="s mono" x="524" y="240" text-anchor="start">price</text>
+  </svg></div>
+  <figcaption>1人の利用者が、いくつもの注文を持つ</figcaption>
+</figure>
+<!-- /d:sys-04 -->
+<h3>ER 図（主なテーブル）</h3>
+<p>使う場面：データのつながりと、変更が及ぶ範囲</p>
+<code>sys-04</code>
+</article>
+<article class="card">
+<!-- d:sys-05 -->
+<figure class="dg" id="sys-05" data-type="仕組み" data-shape="キューと非同期処理" data-use="すぐ返る処理と、あとで終わる処理の分け方" data-keywords="キュー,非同期,ワーカー,ジョブ,バックグラウンド">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="重い処理をあとで回す">
+<rect class="b" x="40" y="110" width="150" height="90" rx="10"/><use href="#i-server" class="ic" x="86.7" y="136" width="20" height="20"/><text class="t" x="128" y="152" text-anchor="middle">API</text><text class="s" x="115" y="175" text-anchor="middle">受け付ける</text><path class="ln" d="M196 155 H246" marker-end="url(#ar)"/><rect class="b" x="252" y="120" width="210" height="70" rx="8"/><rect class="b2" x="266" y="132" width="38" height="46" rx="6"/><rect class="b2" x="314" y="132" width="38" height="46" rx="6"/><rect class="b2" x="362" y="132" width="38" height="46" rx="6"/><rect class="b2" x="410" y="132" width="38" height="46" rx="6"/><text class="t" x="357" y="220" text-anchor="middle">キュー</text><text class="s" x="357" y="244" text-anchor="middle">ためて順に渡す</text><path class="ln" d="M468 155 H518" marker-end="url(#ar)"/><rect class="ba" x="524" y="110" width="160" height="90" rx="10"/><use href="#i-cpu" class="ic ica" x="557" y="136" width="20" height="20"/><text class="t ta" x="617" y="152" text-anchor="middle">ワーカー</text><text class="s" x="604" y="175" text-anchor="middle">順に処理する</text><path class="ln dash" d="M604 104 C604 40 120 40 115 104" marker-end="url(#ar)"/><text class="s" x="360" y="56" text-anchor="middle">終わったら通知する</text>
+  </svg></div>
+  <figcaption>受け付けたらすぐ返し、終わったら知らせる</figcaption>
+</figure>
+<!-- /d:sys-05 -->
+<h3>キューと非同期処理</h3>
+<p>使う場面：すぐ返る処理と、あとで終わる処理の分け方</p>
+<code>sys-05</code>
+</article>
+<article class="card">
+<!-- d:sys-06 -->
+<figure class="dg" id="sys-06" data-type="仕組み" data-shape="キャッシュの読み書き" data-use="速くなる理由と、古い値が出る理由" data-keywords="キャッシュ,高速化,Redis,読み込み">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="キャッシュの効き方">
+<rect class="b" x="40" y="120" width="140" height="70" rx="10"/><use href="#i-server" class="ic" x="81.7" y="145" width="20" height="20"/><text class="t" x="123" y="161" text-anchor="middle">API</text><rect class="ba" x="300" y="40" width="140" height="70" rx="10"/><use href="#i-zap" class="ic ica" x="314.5" y="65" width="20" height="20"/><text class="t ta" x="383" y="81" text-anchor="middle">キャッシュ</text><rect class="b" x="560" y="200" width="140" height="70" rx="10"/><use href="#i-database" class="ic" x="606.8" y="225" width="20" height="20"/><text class="t" x="643" y="241" text-anchor="middle">DB</text><path class="ln la" d="M186 140 L294 90" marker-end="url(#ara)"/><text class="s ta" x="236" y="98" text-anchor="middle">あれば返す</text><path class="ln" d="M186 170 L554 230" marker-end="url(#ar)"/><text class="s" x="370" y="226" text-anchor="middle">なければ DB を読む</text><path class="ln dash" d="M630 194 C630 120 520 80 446 76" marker-end="url(#ar)"/><text class="s" x="586" y="110" text-anchor="middle">結果を残す</text>
+  </svg></div>
+  <figcaption>あれば DB を読まずに返す</figcaption>
+</figure>
+<!-- /d:sys-06 -->
+<h3>キャッシュの読み書き</h3>
+<p>使う場面：速くなる理由と、古い値が出る理由</p>
+<code>sys-06</code>
+</article>
+<article class="card">
+<!-- d:sys-08 -->
+<figure class="dg" id="sys-08" data-type="仕組み" data-shape="呼び出しの木" data-use="どの関数がどれを呼ぶか、遅い所はどこか" data-keywords="呼び出し,コールグラフ,関数,N+1,遅い,プロファイル,性能">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="注文の一覧 API の呼び出し">
+<rect class="b" x="285" y="14" width="150" height="54" rx="10"/><text class="t" x="360" y="38" text-anchor="middle">注文の一覧 API</text><text class="s" x="360" y="61" text-anchor="middle">1.8 秒</text><path class="ln" d="M360 68 V90 H146.66666666666669 V110" marker-end="url(#ar)"/><rect class="b" x="79.66666666666669" y="112" width="134" height="54" rx="10"/><text class="t" x="146.66666666666669" y="136" text-anchor="middle" style="font-size:16.5px">認証を確かめる</text><text class="s" x="146.66666666666669" y="159" text-anchor="middle">0.05 秒</text><path class="ln la" d="M360 68 V90 H360 V110" marker-end="url(#ara)"/><rect class="b2" x="293" y="112" width="134" height="54" rx="10"/><text class="t" x="360" y="136" text-anchor="middle">注文を読む</text><text class="s" x="360" y="159" text-anchor="middle">1.6 秒</text><path class="ln" d="M360 166 V186 H276 V206" marker-end="url(#ar)"/><rect class="b" x="202" y="208" width="148" height="54" rx="10"/><text class="t" x="276" y="232" text-anchor="middle">注文の SQL</text><text class="s" x="276" y="255" text-anchor="middle">0.1 秒</text><path class="ln la" d="M360 166 V186 H444 V206" marker-end="url(#ara)"/><rect class="ba" x="370" y="208" width="148" height="54" rx="10"/><text class="t ta" x="444" y="232" text-anchor="middle">商品を1件ずつ</text><text class="s" x="444" y="255" text-anchor="middle">1.5 秒</text><path class="ln" d="M360 68 V90 H573.3333333333334 V110" marker-end="url(#ar)"/><rect class="b" x="506.33333333333337" y="112" width="134" height="54" rx="10"/><text class="t" x="573.3333333333334" y="136" text-anchor="middle">形を整える</text><text class="s" x="573.3333333333334" y="159" text-anchor="middle">0.1 秒</text>
+  </svg></div>
+  <figcaption>遅いのは、商品を1件ずつ読むところ</figcaption>
+</figure>
+<!-- /d:sys-08 -->
+<h3>呼び出しの木</h3>
+<p>使う場面：どの関数がどれを呼ぶか、遅い所はどこか</p>
+<code>sys-08</code>
+</article>
+<article class="card">
+<!-- d:sys-09 -->
+<figure class="dg" id="sys-09" data-type="仕組み" data-shape="リクエストが通る層" data-use="middleware や認証・ログをどの順で通るか" data-keywords="middleware,ミドルウェア,フィルター,認証,ログ,リクエスト,層">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="リクエストが通る層">
+<rect class="b" x="30" y="16" width="660" height="290" rx="14"/><text class="t" x="44" y="40" text-anchor="start">ログ</text><rect class="ba" x="88" y="50" width="544" height="222" rx="14"/><text class="t ta" x="102" y="74" text-anchor="start">認証</text><rect class="b" x="146" y="84" width="428" height="154" rx="14"/><text class="t" x="160" y="108" text-anchor="start">入力の検査</text><rect class="b2" x="204" y="118" width="312" height="86" rx="10"/><text class="t" x="360" y="167" text-anchor="middle">注文を作る</text><path class="ln" d="M14 144 H198" marker-end="url(#ar)"/><path class="ln dash" d="M198 188 H14" marker-end="url(#ar)"/>
+  </svg></div>
+  <figcaption>認証で止まれば、処理まで届かない</figcaption>
+</figure>
+<!-- /d:sys-09 -->
+<h3>リクエストが通る層</h3>
+<p>使う場面：middleware や認証・ログをどの順で通るか</p>
+<code>sys-09</code>
+</article>
+<article class="card">
+<!-- d:sys-10 -->
+<figure class="dg" id="sys-10" data-type="仕組み" data-shape="データの形の変わり方" data-use="入力から保存までに、どこで形が変わるか" data-keywords="データ,変換,JSON,型,形式,シリアライズ,マッピング">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="生年月日の形の変わり方">
+<rect class="b" x="20" y="30" width="200" height="250" rx="10"/><rect class="b2" x="20" y="30" width="200" height="38" rx="10"/><text class="t" x="34" y="55" text-anchor="start">フォームの入力</text><text class="s mono" x="36" y="98" text-anchor="start">name: "山田"</text><text class="s mono" x="36" y="142" text-anchor="start">birth: "1990/4/1"</text><text class="s mono" x="36" y="186" text-anchor="start">zip: "100-0001"</text><path class="ln" d="M226 155 H252" marker-end="url(#ar)"/><rect class="b" x="260" y="30" width="200" height="250" rx="10"/><rect class="b2" x="260" y="30" width="200" height="38" rx="10"/><text class="t" x="274" y="55" text-anchor="start">API が受け取る</text><text class="s mono" x="276" y="98" text-anchor="start">name: "山田"</text><rect class="ba" x="268" y="120" width="184" height="34" rx="6"/><text class="s mono ta" x="276" y="142" text-anchor="start">birth: "1990-04-01"</text><rect class="ba" x="268" y="164" width="184" height="34" rx="6"/><text class="s mono ta" x="276" y="186" text-anchor="start">zip: "1000001"</text><path class="ln" d="M466 155 H492" marker-end="url(#ar)"/><rect class="b" x="500" y="30" width="200" height="250" rx="10"/><rect class="b2" x="500" y="30" width="200" height="38" rx="10"/><text class="t" x="514" y="55" text-anchor="start">DB の列</text><text class="s mono" x="516" y="98" text-anchor="start">name  text</text><text class="s mono" x="516" y="142" text-anchor="start">birth  date</text><text class="s mono" x="516" y="186" text-anchor="start">zip  char(7)</text>
+  </svg></div>
+  <figcaption>日付と郵便番号の形は、API で変わる</figcaption>
+</figure>
+<!-- /d:sys-10 -->
+<h3>データの形の変わり方</h3>
+<p>使う場面：入力から保存までに、どこで形が変わるか</p>
+<code>sys-10</code>
+</article>
+<article class="card">
+<!-- d:sys-11 -->
+<figure class="dg" id="sys-11" data-type="仕組み" data-shape="並行処理の時間図" data-use="レースコンディション、ロック待ち、二重処理" data-keywords="並行,同時,レースコンディション,ロック,二重,トランザクション,競合">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="在庫の二重引き当て">
+<rect class="ba" x="150" y="40" width="180" height="196" rx="8"/><text class="s ta" x="240" y="258" text-anchor="middle">どちらも「残り 1」を読む</text><text class="t" x="30" y="96" text-anchor="start">注文 A</text><rect class="b" x="160" y="70" width="120" height="40" rx="6"/><text class="s" x="220" y="96" text-anchor="middle">在庫を読む</text><rect class="b" x="360" y="70" width="130" height="40" rx="6"/><text class="s" x="425" y="96" text-anchor="middle">在庫を減らす</text><text class="t" x="30" y="196" text-anchor="start">注文 B</text><rect class="b" x="200" y="170" width="120" height="40" rx="6"/><text class="s" x="260" y="196" text-anchor="middle">在庫を読む</text><rect class="b" x="420" y="170" width="130" height="40" rx="6"/><text class="s" x="485" y="196" text-anchor="middle">在庫を減らす</text><path class="ln thin" d="M140 284 H690" marker-end="url(#ar)"/><text class="s" x="690" y="276" text-anchor="end">時間</text><text class="t" x="140" y="312" text-anchor="start">結果：在庫 1 で2件売れる</text>
+  </svg></div>
+  <figcaption>同じ在庫を2つの処理が同時に読み、1個しかない在庫が2件売れる</figcaption>
+</figure>
+<!-- /d:sys-11 -->
+<h3>並行処理の時間図</h3>
+<p>使う場面：レースコンディション、ロック待ち、二重処理</p>
+<code>sys-11</code>
+</article>
+<article class="card">
+<!-- d:sys-12 -->
+<figure class="dg" id="sys-12" data-type="仕組み" data-shape="例外の伝わり方" data-use="エラーがどこで捕まり、利用者に何が出るか" data-keywords="例外,エラー,エラー処理,catch,伝わる,ステータスコード">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="重複登録のエラー">
+<rect class="b" x="40" y="20" width="220" height="52" rx="10"/><use href="#i-monitor" class="ic" x="120" y="36" width="20" height="20"/><text class="t" x="163" y="52" text-anchor="middle">画面</text><rect class="ba" x="40" y="94" width="220" height="52" rx="10"/><use href="#i-server" class="ic ica" x="121.7" y="110" width="20" height="20"/><text class="t ta" x="163" y="126" text-anchor="middle">API</text><rect class="b" x="40" y="168" width="220" height="52" rx="10"/><text class="t" x="150" y="200" text-anchor="middle">サービス</text><rect class="b" x="40" y="242" width="220" height="52" rx="10"/><use href="#i-database" class="ic" x="126.8" y="258" width="20" height="20"/><text class="t" x="163" y="274" text-anchor="middle">DB</text><path class="ln dash" d="M260 268 C330 268 330 194 268 194" marker-end="url(#ar)"/><text class="s" x="340" y="233" text-anchor="start">DB が重複キーの例外を出す</text><path class="ln dash" d="M260 194 C330 194 330 120 268 120" marker-end="url(#ar)"/><text class="s" x="340" y="159" text-anchor="start">サービスはそのまま投げる</text><path class="ln la" d="M150 94 V80" marker-end="url(#ara)"/><text class="s ta" x="340" y="52" text-anchor="start">API が捕まえ、「登録済みです」と返す</text>
+  </svg></div>
+  <figcaption>API で捕まえて、「登録済みです」と出す</figcaption>
+</figure>
+<!-- /d:sys-12 -->
+<h3>例外の伝わり方</h3>
+<p>使う場面：エラーがどこで捕まり、利用者に何が出るか</p>
+<code>sys-12</code>
+</article>
+<article class="card">
+<!-- d:sys-13 -->
+<figure class="dg" id="sys-13" data-type="仕組み" data-shape="モジュールの依存図" data-use="どこが何に依存しているか、循環はないか" data-keywords="依存,モジュール,import,循環参照,パッケージ,結合">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="モジュールの依存">
+<path class="ln" d="M170 160 L272 66" marker-end="url(#ar)"/><path class="ln" d="M430 66 L542 160" marker-end="url(#ar)"/><path class="ln" d="M430 254 L542 160" marker-end="url(#ar)"/><path class="ln la" d="M325 92 V220" marker-end="url(#ara)"/><path class="ln la" d="M385 228 V100" marker-end="url(#ara)"/><text class="s ta" x="399" y="165" text-anchor="start">循環</text><rect class="b" x="20" y="134" width="150" height="52" rx="10"/><use href="#i-monitor" class="ic" x="65" y="150" width="20" height="20"/><text class="t" x="108" y="166" text-anchor="middle">画面</text><rect class="b" x="280" y="40" width="150" height="52" rx="10"/><text class="t" x="355" y="72" text-anchor="middle">注文</text><rect class="b" x="280" y="228" width="150" height="52" rx="10"/><use href="#i-box" class="ic" x="325" y="244" width="20" height="20"/><text class="t" x="368" y="260" text-anchor="middle">在庫</text><rect class="b" x="550" y="134" width="150" height="52" rx="10"/><text class="t" x="625" y="157" text-anchor="middle">共通</text><text class="s" x="625" y="180" text-anchor="middle">日付・金額</text>
+  </svg></div>
+  <figcaption>注文と在庫が互いに呼び合っている</figcaption>
+</figure>
+<!-- /d:sys-13 -->
+<h3>モジュールの依存図</h3>
+<p>使う場面：どこが何に依存しているか、循環はないか</p>
+<code>sys-13</code>
+</article>
+<article class="card">
+<!-- d:sys-14 -->
+<figure class="dg" id="sys-14" data-type="仕組み" data-shape="変更の影響範囲" data-use="1か所を変えると、どこまで影響が出るか" data-keywords="影響範囲,変更,波及,依存,リスク,テスト範囲">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="price.ts を変えたときの影響">
+<ellipse class="b" cx="360" cy="165" rx="340" ry="146"/><ellipse class="b2" cx="360" cy="165" rx="210" ry="94"/><ellipse class="ba" cx="360" cy="165" rx="80" ry="42"/><text class="t ta" x="360" y="171" text-anchor="middle">price.ts</text><text class="s" x="360" y="93" text-anchor="middle">直接使う 3 か所</text><text class="s" x="215" y="157" text-anchor="middle">cart.ts</text><text class="s" x="215" y="185" text-anchor="middle">invoice.ts</text><text class="s" x="505" y="171" text-anchor="middle">checkout.ts</text><text class="s" x="360" y="41" text-anchor="middle">その先 8 か所</text><text class="s" x="85" y="157" text-anchor="middle">メール</text><text class="s" x="85" y="185" text-anchor="middle">管理画面</text><text class="s" x="635" y="157" text-anchor="middle">CSV 出力</text><text class="s" x="635" y="185" text-anchor="middle">テスト 5 件</text>
+  </svg></div>
+  <figcaption>直接使う3か所に加え、その先の8か所も確かめる</figcaption>
+</figure>
+<!-- /d:sys-14 -->
+<h3>変更の影響範囲</h3>
+<p>使う場面：1か所を変えると、どこまで影響が出るか</p>
+<code>sys-14</code>
+</article>
+<article class="card">
+<!-- d:sys-15 -->
+<figure class="dg" id="sys-15" data-type="仕組み" data-shape="pub/sub" data-use="イベントで処理をつなぐ仕組み" data-keywords="pub/sub,イベント,発行,購読,トピック,メッセージ,疎結合">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="注文の確定を知らせる">
+<rect class="b" x="20" y="134" width="160" height="52" rx="10"/><use href="#i-server" class="ic" x="36" y="141" width="20" height="20"/><text class="t" x="113" y="157" text-anchor="middle">注文サービス</text><text class="s" x="100" y="180" text-anchor="middle">発行する</text><path class="ln" d="M180 160 H236" marker-end="url(#ar)"/><rect class="ba" x="240" y="120" width="200" height="80" rx="10"/><text class="s ta" x="340" y="150" text-anchor="middle">トピック</text><text class="t ta" x="340" y="178" text-anchor="middle">注文が確定した</text><path class="ln" d="M440 160 C490 160 490 50 530 50" marker-end="url(#ar)"/><rect class="b" x="536" y="24" width="164" height="52" rx="10"/><use href="#i-mail" class="ic" x="579.5" y="31" width="20" height="20"/><text class="t" x="631" y="47" text-anchor="middle">メール</text><text class="s" x="618" y="70" text-anchor="middle">お礼を送る</text><path class="ln" d="M440 160 C490 160 490 154 530 154" marker-end="url(#ar)"/><rect class="b" x="536" y="128" width="164" height="52" rx="10"/><use href="#i-box" class="ic" x="588" y="135" width="20" height="20"/><text class="t" x="631" y="151" text-anchor="middle">在庫</text><text class="s" x="618" y="174" text-anchor="middle">引き当てる</text><path class="ln" d="M440 160 C490 160 490 258 530 258" marker-end="url(#ar)"/><rect class="b" x="536" y="232" width="164" height="52" rx="10"/><use href="#i-chart-column" class="ic" x="588" y="239" width="20" height="20"/><text class="t" x="631" y="255" text-anchor="middle">分析</text><text class="s" x="618" y="278" text-anchor="middle">数を数える</text>
+  </svg></div>
+  <figcaption>注文サービスは、誰が受け取るかを知らない</figcaption>
+</figure>
+<!-- /d:sys-15 -->
+<h3>pub/sub</h3>
+<p>使う場面：イベントで処理をつなぐ仕組み</p>
+<code>sys-15</code>
+</article>
+<article class="card">
+<!-- d:sys-16 -->
+<figure class="dg" id="sys-16" data-type="仕組み" data-shape="信頼の境界" data-use="外からの入力をどこで確かめるか" data-keywords="信頼の境界,セキュリティ,入力の検査,バリデーション,Webhook,外部">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="外からの入力の入口">
+<rect class="dash-b" x="258" y="12" width="450" height="296" rx="14" fill="none" stroke="var(--line)" stroke-dasharray="6 5"/><text class="s" x="690" y="36" text-anchor="end">信頼する側</text><rect class="b" x="16" y="60" width="170" height="52" rx="10"/><use href="#i-user" class="ic" x="62.5" y="67" width="20" height="20"/><text class="t" x="114" y="83" text-anchor="middle">利用者</text><text class="s" x="101" y="106" text-anchor="middle">フォーム</text><path class="ln" d="M186 86 C230 86 230 160 268 160" marker-end="url(#ar)"/><rect class="b" x="16" y="190" width="170" height="52" rx="10"/><use href="#i-globe" class="ic" x="52.3" y="197" width="20" height="20"/><text class="t" x="114" y="213" text-anchor="middle">Webhook</text><text class="s" x="101" y="236" text-anchor="middle">決済の結果</text><path class="ln" d="M186 216 C230 216 230 160 268 160" marker-end="url(#ar)"/><rect class="ba" x="272" y="128" width="160" height="64" rx="10"/><use href="#i-shield-check" class="ic ica" x="296.5" y="141" width="20" height="20"/><text class="t ta" x="365" y="157" text-anchor="middle">入力を検査</text><text class="s" x="352" y="180" text-anchor="middle">署名と形</text><path class="ln" d="M432 160 H476" marker-end="url(#ar)"/><rect class="b" x="480" y="80" width="190" height="52" rx="10"/><use href="#i-server" class="ic" x="546.7" y="96" width="20" height="20"/><text class="t" x="588" y="112" text-anchor="middle">API</text><rect class="b" x="480" y="184" width="190" height="52" rx="10"/><use href="#i-database" class="ic" x="551.8" y="200" width="20" height="20"/><text class="t" x="588" y="216" text-anchor="middle">DB</text><path class="ln" d="M575 132 V178" marker-end="url(#ar)"/>
+  </svg></div>
+  <figcaption>外から来たものは、境界で1回だけ確かめる</figcaption>
+</figure>
+<!-- /d:sys-16 -->
+<h3>信頼の境界</h3>
+<p>使う場面：外からの入力をどこで確かめるか</p>
+<code>sys-16</code>
+</article>
+<article class="card">
+<!-- d:sys-17 -->
+<figure class="dg" id="sys-17" data-type="仕組み" data-shape="リトライとタイムアウト" data-use="何回、何秒おきにやり直すか" data-keywords="リトライ,タイムアウト,再試行,バックオフ,待ち,外部 API">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="決済 API のリトライ">
+<rect class="b" x="60" y="110" width="150" height="48" rx="6"/><text class="t" x="135" y="130" text-anchor="middle">1回目</text><text class="s" x="135" y="150" text-anchor="middle">3 秒で打ち切り</text><path class="ln dash" d="M210 134 H260"/><text class="s" x="235" y="190" text-anchor="middle">待つ 1秒</text><rect class="b" x="260" y="110" width="150" height="48" rx="6"/><text class="t" x="335" y="130" text-anchor="middle">2回目</text><text class="s" x="335" y="150" text-anchor="middle">3 秒で打ち切り</text><path class="ln dash" d="M410 134 H510"/><text class="s" x="460" y="190" text-anchor="middle">待つ 2秒</text><rect class="ba" x="510" y="110" width="75" height="48" rx="6"/><text class="t ta" x="547.5" y="130" text-anchor="middle">3回目</text><text class="s" x="547.5" y="150" text-anchor="middle">成功</text><path class="ln thin" d="M60 230 H615" marker-end="url(#ar)"/><path class="ln thin" d="M60 224 V236"/><text class="s" x="60" y="256" text-anchor="middle">0秒</text><path class="ln thin" d="M160 224 V236"/><text class="s" x="160" y="256" text-anchor="middle">2秒</text><path class="ln thin" d="M260 224 V236"/><text class="s" x="260" y="256" text-anchor="middle">4秒</text><path class="ln thin" d="M360 224 V236"/><text class="s" x="360" y="256" text-anchor="middle">6秒</text><path class="ln thin" d="M460 224 V236"/><text class="s" x="460" y="256" text-anchor="middle">8秒</text><path class="ln thin" d="M560 224 V236"/><text class="s" x="560" y="256" text-anchor="middle">10秒</text>
+  </svg></div>
+  <figcaption>3 秒で打ち切り、1 秒・2 秒と待ってやり直す</figcaption>
+</figure>
+<!-- /d:sys-17 -->
+<h3>リトライとタイムアウト</h3>
+<p>使う場面：何回、何秒おきにやり直すか</p>
+<code>sys-17</code>
+</article>
+</div>
+</section>
+<section data-type="流れ">
+<h2>流れ</h2>
+<div class="grid">
+<article class="card">
+<!-- d:flow-01 -->
+<figure class="dg" id="flow-01" data-type="流れ" data-shape="横4段（3段目が要）" data-use="処理の順番と要の段" data-keywords="流れ,パイプライン,順番">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="注文が届くまで">
+<rect class="b" x="30" y="95" width="141" height="130" rx="10"/><text class="t" x="100.5" y="157" text-anchor="middle">受け付ける</text><text class="s" x="100.5" y="180" text-anchor="middle">画面</text><circle class="badge" cx="50" cy="95" r="15"/><text class="n" x="50" y="100.5" text-anchor="middle">1</text><path class="ln" d="M175 160 h24" marker-end="url(#ar)"/><rect class="b" x="203" y="95" width="141" height="130" rx="10"/><text class="t" x="273.5" y="157" text-anchor="middle">確かめる</text><text class="s" x="273.5" y="180" text-anchor="middle">入力の検査</text><circle class="badge" cx="223" cy="95" r="15"/><text class="n" x="223" y="100.5" text-anchor="middle">2</text><path class="ln" d="M348 160 h24" marker-end="url(#ar)"/><rect class="ba" x="376" y="95" width="141" height="130" rx="10"/><text class="t ta" x="446.5" y="157" text-anchor="middle">在庫を確保</text><text class="s" x="446.5" y="180" text-anchor="middle">DB をロック</text><circle class="badge-a" cx="396" cy="95" r="15"/><text class="n" x="396" y="100.5" text-anchor="middle">3</text><path class="ln" d="M521 160 h24" marker-end="url(#ar)"/><rect class="b" x="549" y="95" width="141" height="130" rx="10"/><text class="t" x="619.5" y="157" text-anchor="middle">知らせる</text><text class="s" x="619.5" y="180" text-anchor="middle">メール</text><circle class="badge" cx="569" cy="95" r="15"/><text class="n" x="569" y="100.5" text-anchor="middle">4</text>
+  </svg></div>
+  <figcaption>3段目の在庫の確保で、二重の注文を止める</figcaption>
+</figure>
+<!-- /d:flow-01 -->
+<h3>横4段（3段目が要）</h3>
+<p>使う場面：処理の順番と要の段</p>
+<code>flow-01</code>
+</article>
+<article class="card">
+<!-- d:flow-02 -->
+<figure class="dg" id="flow-02" data-type="流れ" data-shape="横3段" data-use="3つの段で終わる流れ" data-keywords="流れ,3段,シンプル">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="ファイルを取り込むまで">
+<rect class="b" x="30" y="95" width="198.66666666666666" height="130" rx="10"/><text class="t" x="129.33333333333331" y="157" text-anchor="middle">受け取る</text><text class="s" x="129.33333333333331" y="180" text-anchor="middle">アップロード</text><circle class="badge" cx="50" cy="95" r="15"/><text class="n" x="50" y="100.5" text-anchor="middle">1</text><path class="ln" d="M232.66666666666666 160 h24" marker-end="url(#ar)"/><rect class="b" x="260.66666666666663" y="95" width="198.66666666666666" height="130" rx="10"/><text class="t" x="359.99999999999994" y="157" text-anchor="middle">整える</text><text class="s" x="359.99999999999994" y="180" text-anchor="middle">形式をそろえる</text><circle class="badge" cx="280.66666666666663" cy="95" r="15"/><text class="n" x="280.66666666666663" y="100.5" text-anchor="middle">2</text><path class="ln" d="M463.33333333333326 160 h24" marker-end="url(#ar)"/><rect class="ba" x="491.3333333333333" y="95" width="198.66666666666666" height="130" rx="10"/><text class="t ta" x="590.6666666666666" y="157" text-anchor="middle">保存する</text><text class="s" x="590.6666666666666" y="180" text-anchor="middle">DB</text><circle class="badge-a" cx="511.3333333333333" cy="95" r="15"/><text class="n" x="511.3333333333333" y="100.5" text-anchor="middle">3</text>
+  </svg></div>
+  <figcaption>形を整えてから保存する</figcaption>
+</figure>
+<!-- /d:flow-02 -->
+<h3>横3段</h3>
+<p>使う場面：3つの段で終わる流れ</p>
+<code>flow-02</code>
+</article>
+<article class="card">
+<!-- d:flow-03 -->
+<figure class="dg" id="flow-03" data-type="流れ" data-shape="横5段" data-use="5つの段がある処理" data-keywords="流れ,5段,ワークフロー">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="PR が出るまで">
+<rect class="b" x="30" y="100" width="112.8" height="120" rx="10"/><text class="t" x="86.4" y="157" text-anchor="middle">切る</text><text class="s" x="86.4" y="180" text-anchor="middle">branch</text><circle class="badge" cx="50" cy="100" r="15"/><text class="n" x="50" y="105.5" text-anchor="middle">1</text><path class="ln" d="M146.8 160 h16" marker-end="url(#ar)"/><rect class="b" x="166.8" y="100" width="112.8" height="120" rx="10"/><text class="t" x="223.20000000000002" y="157" text-anchor="middle">書く</text><text class="s" x="223.20000000000002" y="180" text-anchor="middle">実装</text><circle class="badge" cx="186.8" cy="100" r="15"/><text class="n" x="186.8" y="105.5" text-anchor="middle">2</text><path class="ln" d="M283.6 160 h16" marker-end="url(#ar)"/><rect class="b" x="303.6" y="100" width="112.8" height="120" rx="10"/><text class="t" x="360" y="157" text-anchor="middle">確かめる</text><text class="s" x="360" y="180" text-anchor="middle">テスト</text><circle class="badge" cx="323.6" cy="100" r="15"/><text class="n" x="323.6" y="105.5" text-anchor="middle">3</text><path class="ln" d="M420.40000000000003 160 h16" marker-end="url(#ar)"/><rect class="ba" x="440.40000000000003" y="100" width="112.8" height="120" rx="10"/><text class="t ta" x="496.8" y="157" text-anchor="middle">見直す</text><text class="s" x="496.8" y="180" text-anchor="middle">差分</text><circle class="badge-a" cx="460.40000000000003" cy="100" r="15"/><text class="n" x="460.40000000000003" y="105.5" text-anchor="middle">4</text><path class="ln" d="M557.2 160 h16" marker-end="url(#ar)"/><rect class="b" x="577.2" y="100" width="112.8" height="120" rx="10"/><text class="t" x="633.6" y="157" text-anchor="middle">出す</text><text class="s" x="633.6" y="180" text-anchor="middle">PR</text><circle class="badge" cx="597.2" cy="100" r="15"/><text class="n" x="597.2" y="105.5" text-anchor="middle">5</text>
+  </svg></div>
+  <figcaption>レビューの前に、自分で2回確かめる</figcaption>
+</figure>
+<!-- /d:flow-03 -->
+<h3>横5段</h3>
+<p>使う場面：5つの段がある処理</p>
+<code>flow-03</code>
+</article>
+<article class="card">
+<!-- d:flow-04 -->
+<figure class="dg" id="flow-04" data-type="流れ" data-shape="横6段" data-use="段の多いパイプライン" data-keywords="流れ,6段,パイプライン">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="本番に出るまで">
+<rect class="b" x="30" y="100" width="90" height="120" rx="10"/><text class="t" x="75" y="166" text-anchor="middle">push</text><circle class="badge" cx="50" cy="100" r="15"/><text class="n" x="50" y="105.5" text-anchor="middle">1</text><path class="ln" d="M124 160 h16" marker-end="url(#ar)"/><rect class="b" x="144" y="100" width="90" height="120" rx="10"/><text class="t" x="189" y="166" text-anchor="middle">ビルド</text><circle class="badge" cx="164" cy="100" r="15"/><text class="n" x="164" y="105.5" text-anchor="middle">2</text><path class="ln" d="M238 160 h16" marker-end="url(#ar)"/><rect class="ba" x="258" y="100" width="90" height="120" rx="10"/><text class="t ta" x="303" y="166" text-anchor="middle">テスト</text><circle class="badge-a" cx="278" cy="100" r="15"/><text class="n" x="278" y="105.5" text-anchor="middle">3</text><path class="ln" d="M352 160 h16" marker-end="url(#ar)"/><rect class="b" x="372" y="100" width="90" height="120" rx="10"/><text class="t" x="417" y="166" text-anchor="middle">レビュー</text><circle class="badge" cx="392" cy="100" r="15"/><text class="n" x="392" y="105.5" text-anchor="middle">4</text><path class="ln" d="M466 160 h16" marker-end="url(#ar)"/><rect class="b" x="486" y="100" width="90" height="120" rx="10"/><text class="t" x="531" y="166" text-anchor="middle">検証環境</text><circle class="badge" cx="506" cy="100" r="15"/><text class="n" x="506" y="105.5" text-anchor="middle">5</text><path class="ln" d="M580 160 h16" marker-end="url(#ar)"/><rect class="b" x="600" y="100" width="90" height="120" rx="10"/><text class="t" x="645" y="166" text-anchor="middle">本番</text><circle class="badge" cx="620" cy="100" r="15"/><text class="n" x="620" y="105.5" text-anchor="middle">6</text>
+  </svg></div>
+  <figcaption>6段のうち、止まるのはテストの段が多い</figcaption>
+</figure>
+<!-- /d:flow-04 -->
+<h3>横6段</h3>
+<p>使う場面：段の多いパイプライン</p>
+<code>flow-04</code>
+</article>
+<article class="card">
+<!-- d:flow-05 -->
+<figure class="dg" id="flow-05" data-type="流れ" data-shape="入れる箱→処理→出る箱" data-use="仕事を投げる箱と返る箱" data-keywords="キュー,入出力,自動化">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="重い処理を後ろで回す">
+<rect class="b" x="30" y="90" width="220" height="150" rx="12"/><rect class="b2" x="80" y="66" width="120" height="36" rx="18"/><text class="t" x="140" y="90" text-anchor="middle">受付</text><rect class="b" x="50" y="150" width="26" height="32" rx="3"/><path class="ln thin" d="M56 160 h14 M56 167 h14 M56 174 h9"/><text class="s" x="63" y="205" text-anchor="middle">CSV 出力</text><rect class="b" x="118" y="150" width="26" height="32" rx="3"/><path class="ln thin" d="M124 160 h14 M124 167 h14 M124 174 h9"/><text class="s" x="131" y="205" text-anchor="middle">画像変換</text><rect class="b" x="186" y="150" width="26" height="32" rx="3"/><path class="ln thin" d="M192 160 h14 M192 167 h14 M192 174 h9"/><text class="s" x="199" y="205" text-anchor="middle">一斉送信</text><rect class="ba" x="305" y="125" width="110" height="70" rx="10"/><text class="t ta" x="360" y="157" text-anchor="middle">ワーカー</text><text class="s" x="360" y="180" text-anchor="middle">順に処理</text><rect class="b" x="470" y="90" width="220" height="150" rx="12"/><rect class="b2" x="520" y="66" width="120" height="36" rx="18"/><text class="t" x="580" y="90" text-anchor="middle">結果</text><rect class="b" x="490" y="150" width="26" height="32" rx="3"/><path class="ln thin" d="M496 160 h14 M496 167 h14 M496 174 h9"/><text class="s" x="503" y="205" text-anchor="middle">DL</text><rect class="b" x="558" y="150" width="26" height="32" rx="3"/><path class="ln thin" d="M564 160 h14 M564 167 h14 M564 174 h9"/><text class="s" x="571" y="205" text-anchor="middle">保存</text><rect class="b" x="626" y="150" width="26" height="32" rx="3"/><path class="ln thin" d="M632 160 h14 M632 167 h14 M632 174 h9"/><text class="s" x="639" y="205" text-anchor="middle">送信</text><path class="ln la" d="M256 160 h42" marker-end="url(#ara)"/><path class="ln la" d="M422 160 h42" marker-end="url(#ara)"/>
+  </svg></div>
+  <figcaption>受け付けたらすぐ返し、結果はあとで届ける</figcaption>
+</figure>
+<!-- /d:flow-05 -->
+<h3>入れる箱→処理→出る箱</h3>
+<p>使う場面：仕事を投げる箱と返る箱</p>
+<code>flow-05</code>
+</article>
+<article class="card">
+<!-- d:flow-06 -->
+<figure class="dg" id="flow-06" data-type="流れ" data-shape="分岐" data-use="条件で行き先が分かれる" data-keywords="分岐,判断,条件">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="レビューで止めるか">
+<rect class="b" x="30" y="135" width="150" height="50" rx="10"/><text class="t" x="105" y="166" text-anchor="middle">テストを回す</text><path class="b2" d="M330 100 L420 160 L330 220 L240 160 Z"/><text class="t" x="330" y="166" text-anchor="middle">すべて通った？</text><path class="ln" d="M186 160 h48" marker-end="url(#ar)"/><rect class="ba" x="500" y="40" width="190" height="60" rx="10"/><text class="t ta" x="595" y="67" text-anchor="middle">PR を出す</text><text class="s" x="595" y="90" text-anchor="middle">レビューへ</text><rect class="b" x="500" y="220" width="190" height="60" rx="10"/><text class="t" x="595" y="247" text-anchor="middle">直す</text><text class="s" x="595" y="270" text-anchor="middle">もう一度回す</text><path class="ln la" d="M400 140 Q440 70 494 70" marker-end="url(#ara)"/><path class="ln" d="M400 180 Q440 250 494 250" marker-end="url(#ar)"/><text class="s ta" x="455" y="88" text-anchor="middle">はい</text><text class="s" x="455" y="244" text-anchor="middle">いいえ</text>
+  </svg></div>
+  <figcaption>落ちたら直し、通ったら出す</figcaption>
+</figure>
+<!-- /d:flow-06 -->
+<h3>分岐</h3>
+<p>使う場面：条件で行き先が分かれる</p>
+<code>flow-06</code>
+</article>
+<article class="card">
+<!-- d:flow-07 -->
+<figure class="dg" id="flow-07" data-type="流れ" data-shape="横の流れ＋戻り矢印" data-use="くり返す流れを横に並べる" data-keywords="くり返し,改善,ループ">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="直して確かめる">
+<rect class="b" x="30" y="60" width="198.66666666666666" height="100" rx="10"/><text class="t" x="129.33333333333331" y="116" text-anchor="middle">書く</text><circle class="badge" cx="50" cy="60" r="15"/><text class="n" x="50" y="65.5" text-anchor="middle">1</text><path class="ln" d="M232.66666666666666 110 h24" marker-end="url(#ar)"/><rect class="ba" x="260.66666666666663" y="60" width="198.66666666666666" height="100" rx="10"/><text class="t ta" x="359.99999999999994" y="116" text-anchor="middle">確かめる</text><circle class="badge-a" cx="280.66666666666663" cy="60" r="15"/><text class="n" x="280.66666666666663" y="65.5" text-anchor="middle">2</text><path class="ln" d="M463.33333333333326 110 h24" marker-end="url(#ar)"/><rect class="b" x="491.3333333333333" y="60" width="198.66666666666666" height="100" rx="10"/><text class="t" x="590.6666666666666" y="116" text-anchor="middle">見直す</text><circle class="badge" cx="511.3333333333333" cy="60" r="15"/><text class="n" x="511.3333333333333" y="65.5" text-anchor="middle">3</text><path class="ln dash" d="M590.6666666666666 166 V250 H129.33333333333331 V172" marker-end="url(#ar)"/><text class="s" x="360" y="280" text-anchor="middle">指摘があれば書くところへ戻る</text>
+  </svg></div>
+  <figcaption>通るまで、確かめるところへ戻る</figcaption>
+</figure>
+<!-- /d:flow-07 -->
+<h3>横の流れ＋戻り矢印</h3>
+<p>使う場面：くり返す流れを横に並べる</p>
+<code>flow-07</code>
+</article>
+<article class="card">
+<!-- d:flow-08 -->
+<figure class="dg" id="flow-08" data-type="流れ" data-shape="2レーンの流れ" data-use="人と機械が受け渡す流れ" data-keywords="役割,受け渡し,スイムレーン">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="開発と運用の受け渡し">
+<rect class="b" x="20" y="24" width="680" height="128" rx="12"/><rect class="b2" x="20" y="24" width="110" height="128" rx="12"/><text class="t" x="75" y="94" text-anchor="middle">開発</text><rect class="b" x="20" y="166" width="680" height="128" rx="12"/><rect class="b2" x="20" y="166" width="110" height="128" rx="12"/><text class="t" x="75" y="236" text-anchor="middle">運用</text><rect class="b" x="140" y="62" width="120" height="52" rx="10"/><text class="t" x="200" y="94" text-anchor="middle">実装</text><rect class="b" x="290" y="62" width="120" height="52" rx="10"/><text class="t" x="350" y="94" text-anchor="middle">レビュー</text><path class="ln" d="M266 88 L283 88" marker-end="url(#ar)"/><rect class="b" x="440" y="204" width="120" height="52" rx="10"/><text class="t" x="500" y="236" text-anchor="middle">リリース</text><path class="ln" d="M383.80281690140845 120 L465.14084507042253 197" marker-end="url(#ar)"/><rect class="ba" x="590" y="204" width="120" height="52" rx="10"/><text class="t ta" x="650" y="236" text-anchor="middle">見張る</text><path class="ln" d="M566 230 L583 230" marker-end="url(#ar)"/>
+  </svg></div>
+  <figcaption>運用が受け持つのは、出したあとの見張り</figcaption>
+</figure>
+<!-- /d:flow-08 -->
+<h3>2レーンの流れ</h3>
+<p>使う場面：人と機械が受け渡す流れ</p>
+<code>flow-08</code>
+</article>
+<article class="card">
+<!-- d:flow-09 -->
+<figure class="dg" id="flow-09" data-type="流れ" data-shape="じょうご" data-use="段ごとに数が減っていく" data-keywords="ファネル,絞り込み,数">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="登録から購入まで">
+<path class="b" d="M60 30 H660 L615 89 H105 Z"/><text class="t" x="360" y="65.5" text-anchor="middle">登録　10,000</text><path class="b" d="M105 97 H615 L570 156 H150 Z"/><text class="t" x="360" y="132.5" text-anchor="middle">商品を見る　6,000</text><path class="b" d="M150 164 H570 L525 223 H195 Z"/><text class="t" x="360" y="199.5" text-anchor="middle">カートに入れる　1,500</text><path class="ba" d="M195 231 H525 L480 290 H240 Z"/><text class="t ta" x="360" y="266.5" text-anchor="middle">購入　300</text>
+  </svg></div>
+  <figcaption>いちばん減るのは、カートに入れたあと</figcaption>
+</figure>
+<!-- /d:flow-09 -->
+<h3>じょうご</h3>
+<p>使う場面：段ごとに数が減っていく</p>
+<code>flow-09</code>
+</article>
+</div>
+</section>
+<section data-type="手順">
+<h2>手順</h2>
+<div class="grid">
+<article class="card">
+<!-- d:step-04 -->
+<figure class="dg" id="step-04" data-type="手順" data-shape="縦のタイムライン" data-use="時刻や日付の並び" data-keywords="時系列,予定,スケジュール">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="リリースの日">
+<path class="ln" d="M200 30 V290"/><circle class="badge" cx="200" cy="35" r="9"/><text class="s" x="180" y="40" text-anchor="end">10:00</text><text class="t" x="225" y="41" text-anchor="start">最終の確認</text><circle class="badge-a" cx="200" cy="118.33333333333333" r="9"/><text class="s" x="180" y="123.33333333333333" text-anchor="end">13:00</text><text class="t ta" x="225" y="124.33333333333333" text-anchor="start">本番へ出す</text><circle class="badge" cx="200" cy="201.66666666666666" r="9"/><text class="s" x="180" y="206.66666666666666" text-anchor="end">14:00</text><text class="t" x="225" y="207.66666666666666" text-anchor="start">数字を見る</text><circle class="badge" cx="200" cy="285" r="9"/><text class="s" x="180" y="290" text-anchor="end">17:00</text><text class="t" x="225" y="291" text-anchor="start">振り返りを書く</text>
+  </svg></div>
+  <figcaption>午後のうちに出して、夕方は見張る</figcaption>
+</figure>
+<!-- /d:step-04 -->
+<h3>縦のタイムライン</h3>
+<p>使う場面：時刻や日付の並び</p>
+<code>step-04</code>
+</article>
+<article class="card">
+<!-- d:step-07 -->
+<figure class="dg" id="step-07" data-type="手順" data-shape="縦4段（要の段）" data-use="手順の中の要の段" data-keywords="手順,要,注意">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="障害が起きたときの手順">
+<rect class="b" x="60" y="28" width="380" height="51" rx="10"/><circle class="badge" cx="88" cy="53.5" r="15"/><text class="n" x="88" y="59" text-anchor="middle">1</text><text class="t" x="116" y="59.5" text-anchor="start">気づく</text><text class="s" x="296" y="58.5" text-anchor="start">アラート</text><path class="ln" d="M250 80 v17" marker-end="url(#ar)"/><rect class="ba" x="60" y="99" width="380" height="51" rx="10"/><circle class="badge-a" cx="88" cy="124.5" r="15"/><text class="n" x="88" y="130" text-anchor="middle">2</text><text class="t ta" x="116" y="130.5" text-anchor="start">止める</text><text class="s" x="296" y="129.5" text-anchor="start">切り戻す</text><path class="ln" d="M250 151 v17" marker-end="url(#ar)"/><rect class="b" x="60" y="170" width="380" height="51" rx="10"/><circle class="badge" cx="88" cy="195.5" r="15"/><text class="n" x="88" y="201" text-anchor="middle">3</text><text class="t" x="116" y="201.5" text-anchor="start">原因を探す</text><path class="ln" d="M250 222 v17" marker-end="url(#ar)"/><rect class="b" x="60" y="241" width="380" height="51" rx="10"/><circle class="badge" cx="88" cy="266.5" r="15"/><text class="n" x="88" y="272" text-anchor="middle">4</text><text class="t" x="116" y="272.5" text-anchor="start">振り返る</text>
+  </svg></div>
+  <figcaption>まず影響を止めてから、原因を探す</figcaption>
+</figure>
+<!-- /d:step-07 -->
+<h3>縦4段（要の段）</h3>
+<p>使う場面：手順の中の要の段</p>
+<code>step-07</code>
+</article>
+<article class="card">
+<!-- d:step-09 -->
+<figure class="dg" id="step-09" data-type="手順" data-shape="障害の経緯" data-use="障害の報告で何が起きたか" data-keywords="障害,インシデント,経緯,タイムライン,ポストモーテム">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="障害の経緯">
+<path class="ln" d="M200 30 V290"/><circle class="badge" cx="200" cy="35" r="9"/><text class="s" x="180" y="40" text-anchor="end">14:02</text><text class="t" x="225" y="41" text-anchor="start">エラーが増える</text><circle class="badge" cx="200" cy="118.33333333333333" r="9"/><text class="s" x="180" y="123.33333333333333" text-anchor="end">14:05</text><text class="t" x="225" y="124.33333333333333" text-anchor="start">アラートで気づく</text><circle class="badge-a" cx="200" cy="201.66666666666666" r="9"/><text class="s" x="180" y="206.66666666666666" text-anchor="end">14:20</text><text class="t ta" x="225" y="207.66666666666666" text-anchor="start">前の版に戻す</text><circle class="badge" cx="200" cy="285" r="9"/><text class="s" x="180" y="290" text-anchor="end">14:27</text><text class="t" x="225" y="291" text-anchor="start">元に戻る</text>
+  </svg></div>
+  <figcaption>気づいてから 25 分で元に戻した</figcaption>
+</figure>
+<!-- /d:step-09 -->
+<h3>障害の経緯</h3>
+<p>使う場面：障害の報告で何が起きたか</p>
+<code>step-09</code>
+</article>
+</div>
+</section>
+<section data-type="対比">
+<h2>対比</h2>
+<div class="grid">
+<article class="card">
+<!-- d:cmp-01 -->
+<figure class="dg" id="cmp-01" data-type="対比" data-shape="左右の✕と✓" data-use="やり方を変える前と後の違い" data-keywords="比較,改善,Before/After">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="手で確かめる と CI で確かめる">
+<path class="ln dash" d="M360 28 V292"/><text class="h" x="180" y="62" text-anchor="middle">手で確かめる</text><path class="ln" d="M100 76 q80 6 160 0"/><text class="h ta" x="540" y="62" text-anchor="middle">CI で確かめる</text><path class="ln la" d="M460 76 q80 6 160 0"/><path class="ln" d="M70 122 l14 14 M84 122 l-14 14"/><text class="t" x="100" y="135" text-anchor="start">手順が人ごとに違う</text><path class="ln" d="M70 177 l14 14 M84 177 l-14 14"/><text class="t" x="100" y="190" text-anchor="start">漏れに気づけない</text><path class="ln" d="M70 232 l14 14 M84 232 l-14 14"/><text class="t" x="100" y="245" text-anchor="start">毎回30分かかる</text><path class="ln la" d="M428 130 l7 7 l13 -15"/><text class="t" x="462" y="135" text-anchor="start">同じ手順で毎回動く</text><path class="ln la" d="M428 185 l7 7 l13 -15"/><text class="t" x="462" y="190" text-anchor="start">落ちたら PR で止まる</text><path class="ln la" d="M428 240 l7 7 l13 -15"/><text class="t" x="462" y="245" text-anchor="start">待ち時間は5分</text><circle class="paper" cx="360" cy="185" r="20"/><path class="ln" d="M348 185 h22" marker-end="url(#ar)"/>
+  </svg></div>
+  <figcaption>確かめ方を CI に移すと、漏れと待ち時間が減る</figcaption>
+</figure>
+<!-- /d:cmp-01 -->
+<h3>左右の✕と✓</h3>
+<p>使う場面：やり方を変える前と後の違い</p>
+<code>cmp-01</code>
+</article>
+<article class="card">
+<!-- d:cmp-03 -->
+<figure class="dg" id="cmp-03" data-type="対比" data-shape="前後の2枚と太い矢印" data-use="状態が変わる前と後" data-keywords="Before/After,移行,変化">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="移行の前と後">
+<rect class="b" x="30" y="30" width="290" height="260" rx="14"/><rect class="ba" x="400" y="30" width="290" height="260" rx="14"/><text class="h" x="175" y="70" text-anchor="middle">いま</text><text class="h ta" x="545" y="70" text-anchor="middle">移行後</text><path class="ln" d="M30 92 h290"/><path class="ln la" d="M400 92 h290"/><text class="t" x="175" y="135" text-anchor="middle">設定が5か所に散る</text><text class="t" x="175" y="180" text-anchor="middle">どれが正か分からない</text><text class="t" x="175" y="225" text-anchor="middle">直すたびに探す</text><text class="t" x="545" y="135" text-anchor="middle">設定は1ファイル</text><text class="t" x="545" y="180" text-anchor="middle">正は1つだけ</text><text class="t" x="545" y="225" text-anchor="middle">直す場所が決まる</text><path class="b" d="M330 140 h30 v-16 l28 36 l-28 36 v-16 h-30 z"/>
+  </svg></div>
+  <figcaption>設定を1か所に寄せると、探す時間が消える</figcaption>
+</figure>
+<!-- /d:cmp-03 -->
+<h3>前後の2枚と太い矢印</h3>
+<p>使う場面：状態が変わる前と後</p>
+<code>cmp-03</code>
+</article>
+<article class="card">
+<!-- d:cmp-05 -->
+<figure class="dg" id="cmp-05" data-type="対比" data-shape="3列の比較" data-use="3つの選択肢を並べて1つを勧める" data-keywords="比較,選定,3択">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="設定の置き場">
+<rect class="b" x="20" y="30" width="210" height="52" rx="10"/><text class="t" x="125" y="62" text-anchor="middle">環境変数</text><text class="t" x="125" y="125" text-anchor="middle">すぐ変えられる</text><text class="t" x="125" y="170" text-anchor="middle">履歴が残らない</text><text class="t" x="125" y="215" text-anchor="middle">漏れやすい</text><path class="ln dash" d="M242 100 V290"/><rect class="ba" x="255" y="30" width="210" height="52" rx="10"/><text class="t ta" x="360" y="62" text-anchor="middle">設定ファイル</text><text class="t" x="360" y="125" text-anchor="middle">履歴が残る</text><text class="t" x="360" y="170" text-anchor="middle">レビューできる</text><text class="t" x="360" y="215" text-anchor="middle">手間は少し</text><path class="ln dash" d="M477 100 V290"/><rect class="b" x="490" y="30" width="210" height="52" rx="10"/><text class="t" x="595" y="62" text-anchor="middle">管理画面</text><text class="t" x="595" y="125" text-anchor="middle">誰でも変えられる</text><text class="t" x="595" y="170" text-anchor="middle">履歴が薄い</text><text class="t" x="595" y="215" text-anchor="middle">誰が変えたか不明</text>
+  </svg></div>
+  <figcaption>迷ったら真ん中を選ぶ</figcaption>
+</figure>
+<!-- /d:cmp-05 -->
+<h3>3列の比較</h3>
+<p>使う場面：3つの選択肢を並べて1つを勧める</p>
+<code>cmp-05</code>
+</article>
+<article class="card">
+<!-- d:cmp-07 -->
+<figure class="dg" id="cmp-07" data-type="対比" data-shape="VS の2枚" data-use="2つを真正面から比べる" data-keywords="比較,VS,対決">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="stateless VS stateful">
+<rect class="ba" x="60" y="70" width="240" height="180" rx="10"/><text class="t ta" x="180" y="157" text-anchor="middle">stateless</text><text class="s" x="180" y="180" text-anchor="middle">状態は DB に置く</text><rect class="b" x="420" y="70" width="240" height="180" rx="10"/><text class="t" x="540" y="157" text-anchor="middle">stateful</text><text class="s" x="540" y="180" text-anchor="middle">状態をサーバーが持つ</text><circle class="b2" cx="360" cy="160" r="32"/><text class="t" x="360" y="168" text-anchor="middle" style="font-size:20px">VS</text>
+  </svg></div>
+  <figcaption>状態を外に置けば、サーバーを増やせる</figcaption>
+</figure>
+<!-- /d:cmp-07 -->
+<h3>VS の2枚</h3>
+<p>使う場面：2つを真正面から比べる</p>
+<code>cmp-07</code>
+</article>
+<article class="card">
+<!-- d:cmp-08 -->
+<figure class="dg" id="cmp-08" data-type="対比" data-shape="数字の前後" data-use="数値が改善したことを見せる" data-keywords="数値,改善,効果">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="一覧の表示の速さ">
+<text class="t" x="180" y="120" text-anchor="middle">索引なし</text><text class="xl" x="180" y="200" text-anchor="middle" style="font-size:54px">2.4秒</text><text class="s" x="180" y="240" text-anchor="middle">全件を読む</text><text class="t" x="540" y="120" text-anchor="middle">索引あり</text><text class="xl ta" x="540" y="200" text-anchor="middle" style="font-size:54px">0.2秒</text><text class="s" x="540" y="240" text-anchor="middle">必要な行だけ読む</text><path class="ln la" d="M320 180 H400" marker-end="url(#ara)"/><text class="s" x="360" y="165" text-anchor="middle">表示</text>
+  </svg></div>
+  <figcaption>索引を足して、表示が 10 倍速くなった</figcaption>
+</figure>
+<!-- /d:cmp-08 -->
+<h3>数字の前後</h3>
+<p>使う場面：数値が改善したことを見せる</p>
+<code>cmp-08</code>
+</article>
+<article class="card">
+<!-- d:cmp-10 -->
+<figure class="dg" id="cmp-10" data-type="対比" data-shape="問題の群れと解決1つ" data-use="いくつもの問題を1つの手で解く" data-keywords="問題,解決,まとめ">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="3つの困りごと">
+<rect class="b" x="30" y="30" width="250" height="64" rx="10"/><text class="t" x="155" y="68" text-anchor="middle">環境ごとに値が違う</text><rect class="b" x="30" y="120" width="250" height="64" rx="10"/><text class="t" x="155" y="158" text-anchor="middle">誰が変えたか分からない</text><rect class="b" x="30" y="210" width="250" height="64" rx="10"/><text class="t" x="155" y="248" text-anchor="middle">反映を待たされる</text><rect class="ba" x="440" y="110" width="250" height="100" rx="10"/><text class="t ta" x="565" y="157" text-anchor="middle">設定ファイル</text><text class="s" x="565" y="180" text-anchor="middle">Git で1か所に</text><path class="ln" d="M286 62 C360 62 360 160 432 160" marker-end="url(#ar)"/><path class="ln" d="M286 152 C360 152 360 160 432 160" marker-end="url(#ar)"/><path class="ln" d="M286 242 C360 242 360 160 432 160" marker-end="url(#ar)"/>
+  </svg></div>
+  <figcaption>設定を1か所に寄せれば、3つとも消える</figcaption>
+</figure>
+<!-- /d:cmp-10 -->
+<h3>問題の群れと解決1つ</h3>
+<p>使う場面：いくつもの問題を1つの手で解く</p>
+<code>cmp-10</code>
+</article>
+<article class="card">
+<!-- d:cmp-11 -->
+<figure class="dg" id="cmp-11" data-type="対比" data-shape="左右の対比（自動と人）" data-use="機械に任せる部分と人がやる部分" data-keywords="役割分担,自動化,人">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="自動 と 人">
+<path class="ln dash" d="M360 28 V292"/><text class="h" x="180" y="62" text-anchor="middle">自動でやる</text><path class="ln" d="M100 76 q80 6 160 0"/><text class="h ta" x="540" y="62" text-anchor="middle">人がやる</text><path class="ln la" d="M460 76 q80 6 160 0"/><path class="ln" d="M70 122 l14 14 M84 122 l-14 14"/><text class="t" x="100" y="135" text-anchor="start">テスト</text><path class="ln" d="M70 177 l14 14 M84 177 l-14 14"/><text class="t" x="100" y="190" text-anchor="start">型の確認</text><path class="ln" d="M70 232 l14 14 M84 232 l-14 14"/><text class="t" x="100" y="245" text-anchor="start">見た目の差分</text><path class="ln la" d="M428 130 l7 7 l13 -15"/><text class="t" x="462" y="135" text-anchor="start">仕様の確認</text><path class="ln la" d="M428 185 l7 7 l13 -15"/><text class="t" x="462" y="190" text-anchor="start">本番に出す判断</text><path class="ln la" d="M428 240 l7 7 l13 -15"/><text class="t" x="462" y="245" text-anchor="start">障害の振り返り</text><circle class="paper" cx="360" cy="185" r="20"/><path class="ln" d="M348 185 h22" marker-end="url(#ar)"/>
+  </svg></div>
+  <figcaption>人が見るのは、本番に出す前の1回だけ</figcaption>
+</figure>
+<!-- /d:cmp-11 -->
+<h3>左右の対比（自動と人）</h3>
+<p>使う場面：機械に任せる部分と人がやる部分</p>
+<code>cmp-11</code>
+</article>
+</div>
+</section>
+<section data-type="グラフ">
+<h2>グラフ</h2>
+<div class="grid">
+<article class="card">
+<!-- d:chart-01 -->
+<figure class="dg" id="chart-01" data-type="グラフ" data-shape="ウォーターフォール" data-use="時間や費用の内訳と増減" data-keywords="ウォーターフォール,内訳,増減,グラフ">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="応答時間の内訳">
+<rect class="b bar" x="60" y="255.1851851851852" width="80" height="14.814814814814813" rx="3"/><text class="s" x="100" y="247.1851851851852" text-anchor="middle">+20</text><text class="s" x="100" y="294" text-anchor="middle">受付</text><rect class="b bar" x="156" y="232.96296296296296" width="80" height="22.22222222222222" rx="3"/><text class="s" x="196" y="224.96296296296296" text-anchor="middle">+30</text><text class="s" x="196" y="294" text-anchor="middle">認証</text><rect class="ba bar" x="252" y="99.62962962962965" width="80" height="133.33333333333331" rx="3"/><text class="t ta" x="292" y="91.62962962962965" text-anchor="middle">+180</text><text class="s" x="292" y="294" text-anchor="middle">DB</text><rect class="b bar" x="348" y="70" width="80" height="29.629629629629626" rx="3"/><text class="s" x="388" y="62" text-anchor="middle">+40</text><text class="s" x="388" y="294" text-anchor="middle">組み立て</text><rect class="b2 bar" x="444" y="70" width="80" height="200" rx="3"/><text class="s" x="484" y="62" text-anchor="middle">270</text><text class="s" x="484" y="294" text-anchor="middle">合計</text><path class="ln thin" d="M44 270 H690"/>
+  </svg></div>
+  <figcaption>いちばん長いのは DB の待ち</figcaption>
+</figure>
+<!-- /d:chart-01 -->
+<h3>ウォーターフォール</h3>
+<p>使う場面：時間や費用の内訳と増減</p>
+<code>chart-01</code>
+</article>
+<article class="card">
+<!-- d:chart-02 -->
+<figure class="dg" id="chart-02" data-type="グラフ" data-shape="ブレット" data-use="目標に対してどこまで来たか" data-keywords="ブレット,目標,達成,進捗,グラフ">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="目標までの距離">
+<text class="t" x="40" y="72" text-anchor="start">稼働率</text><rect class="b2" x="200" y="50" width="460" height="36" rx="4"/><rect class="b bar-x" x="200" y="60" width="459.77" height="16" rx="3"/><path class="ln" d="M659.54 44 V92"/><text class="s" x="659.54" y="110" text-anchor="middle">目標 99.9%</text><text class="s" x="640" y="40" text-anchor="middle">99.95%</text><text class="t" x="40" y="152" text-anchor="start">表示の速さ</text><rect class="b2" x="200" y="130" width="460" height="36" rx="4"/><rect class="ba bar-x" x="200" y="140" width="276" height="16" rx="3"/><path class="ln" d="M353.33333333333337 124 V172"/><text class="s" x="353.33333333333337" y="190" text-anchor="middle">目標 1秒</text><text class="s ta" x="476" y="120" text-anchor="middle">1.8秒</text><text class="t" x="40" y="232" text-anchor="start">テストの範囲</text><rect class="b2" x="200" y="210" width="460" height="36" rx="4"/><rect class="b bar-x" x="200" y="220" width="377.2" height="16" rx="3"/><path class="ln" d="M568 204 V252"/><text class="s" x="568" y="270" text-anchor="middle">目標 80%</text><text class="s" x="577.2" y="200" text-anchor="middle">82%</text>
+  </svg></div>
+  <figcaption>表示の速さだけ、まだ届いていない</figcaption>
+</figure>
+<!-- /d:chart-02 -->
+<h3>ブレット</h3>
+<p>使う場面：目標に対してどこまで来たか</p>
+<code>chart-02</code>
+</article>
+<article class="card">
+<!-- d:chart-03 -->
+<figure class="dg" id="chart-03" data-type="グラフ" data-shape="しきい値つきの棒" data-use="SLO やしきい値を超えたか" data-keywords="しきい値,目標線,棒グラフ,SLO">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="曜日ごとのエラー">
+<rect class="ba bar" x="70" y="85.39130434782606" width="60" height="182.60869565217394" rx="3"/><text class="s ta" x="100" y="77.39130434782606" text-anchor="middle">42件</text><text class="s" x="100" y="292" text-anchor="middle">月</text><rect class="b bar" x="190" y="189.7391304347826" width="60" height="78.2608695652174" rx="3"/><text class="s" x="220" y="181.7391304347826" text-anchor="middle">18件</text><text class="s" x="220" y="292" text-anchor="middle">火</text><rect class="b bar" x="310" y="181.04347826086956" width="60" height="86.95652173913044" rx="3"/><text class="s" x="340" y="173.04347826086956" text-anchor="middle">20件</text><text class="s" x="340" y="292" text-anchor="middle">水</text><rect class="b bar" x="430" y="202.7826086956522" width="60" height="65.21739130434783" rx="3"/><text class="s" x="460" y="194.7826086956522" text-anchor="middle">15件</text><text class="s" x="460" y="292" text-anchor="middle">木</text><rect class="b bar" x="550" y="172.3478260869565" width="60" height="95.65217391304348" rx="3"/><text class="s" x="580" y="164.3478260869565" text-anchor="middle">22件</text><text class="s" x="580" y="292" text-anchor="middle">金</text><path class="ln dash" d="M50 137.56521739130434 H690"/><text class="s" x="690" y="129.56521739130434" text-anchor="end">しきい値 30件</text><path class="ln thin" d="M50 268 H690"/>
+  </svg></div>
+  <figcaption>しきい値を超えたのは月曜だけ</figcaption>
+</figure>
+<!-- /d:chart-03 -->
+<h3>しきい値つきの棒</h3>
+<p>使う場面：SLO やしきい値を超えたか</p>
+<code>chart-03</code>
+</article>
+<article class="card">
+<!-- d:chart-04 -->
+<figure class="dg" id="chart-04" data-type="グラフ" data-shape="折れ線と注記" data-use="リリースの前後で数字がどう動いたか" data-keywords="折れ線,推移,注記,リリース,グラフ">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="リリース前後の応答時間">
+<path class="ln thin" d="M50 260 H690"/><text class="s" x="70" y="284" text-anchor="middle">4月</text><text class="s" x="190" y="284" text-anchor="middle">5月</text><text class="s" x="310" y="284" text-anchor="middle">6月</text><text class="s" x="430" y="284" text-anchor="middle">7月</text><text class="s" x="550" y="284" text-anchor="middle">8月</text><text class="s" x="670" y="284" text-anchor="middle">9月</text><path class="ln" d="M70 88.18229439497117 L190 92.37297014143527 L310 86.08695652173913 L430 174.09114719748558 L550 180.37716081718176 L670 178.2818229439497" pathLength="1"/><circle class="badge" cx="70" cy="88.18229439497117" r="6"/><circle class="badge" cx="190" cy="92.37297014143527" r="6"/><circle class="badge" cx="310" cy="86.08695652173913" r="6"/><circle class="badge-a" cx="430" cy="174.09114719748558" r="6"/><circle class="badge-a" cx="550" cy="180.37716081718176" r="6"/><circle class="badge-a" cx="670" cy="178.2818229439497" r="6"/><path class="ln dash la" d="M430 40 V260"/><rect class="ba" x="360" y="18" width="140" height="30" rx="8"/><text class="s ta" x="430" y="38" text-anchor="middle">改修を出した</text>
+  </svg></div>
+  <figcaption>7月の改修から、応答が速くなった</figcaption>
+</figure>
+<!-- /d:chart-04 -->
+<h3>折れ線と注記</h3>
+<p>使う場面：リリースの前後で数字がどう動いたか</p>
+<code>chart-04</code>
+</article>
+<article class="card">
+<!-- d:chart-05 -->
+<figure class="dg" id="chart-05" data-type="グラフ" data-shape="ヒストグラム" data-use="ばらつきや遅い件数" data-keywords="ヒストグラム,分布,ばらつき,応答時間">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="応答時間のばらつき">
+<rect class="b bar" x="62" y="216.54545454545456" width="56" height="45.45454545454545" rx="2"/><rect class="b bar" x="122" y="140.78787878787878" width="56" height="121.21212121212122" rx="2"/><rect class="b bar" x="182" y="80.18181818181819" width="56" height="181.8181818181818" rx="2"/><rect class="b bar" x="242" y="155.93939393939394" width="56" height="106.06060606060606" rx="2"/><rect class="b bar" x="302" y="216.54545454545456" width="56" height="45.45454545454545" rx="2"/><rect class="b bar" x="362" y="243.8181818181818" width="56" height="18.181818181818183" rx="2"/><rect class="b bar" x="422" y="252.9090909090909" width="56" height="9.090909090909092" rx="2"/><rect class="ba bar" x="482" y="246.84848484848484" width="56" height="15.151515151515152" rx="2"/><rect class="ba bar" x="542" y="240.78787878787878" width="56" height="21.21212121212121" rx="2"/><rect class="ba bar" x="602" y="255.93939393939394" width="56" height="6.0606060606060606" rx="2"/><text class="s" x="60" y="286" text-anchor="middle">0</text><text class="s" x="180" y="286" text-anchor="middle">200</text><text class="s" x="300" y="286" text-anchor="middle">400</text><text class="s" x="420" y="286" text-anchor="middle">600</text><text class="s" x="540" y="286" text-anchor="middle">800</text><text class="s" x="660" y="286" text-anchor="middle">1000ms</text><text class="s ta" x="660" y="40" text-anchor="end">遅い件</text><path class="ln thin" d="M50 262 H690"/>
+  </svg></div>
+  <figcaption>ほとんどは速いが、遅い件がある</figcaption>
+</figure>
+<!-- /d:chart-05 -->
+<h3>ヒストグラム</h3>
+<p>使う場面：ばらつきや遅い件数</p>
+<code>chart-05</code>
+</article>
+<article class="card">
+<!-- d:chart-06 -->
+<figure class="dg" id="chart-06" data-type="グラフ" data-shape="100% 積み上げ棒" data-use="内訳の割合の変化" data-keywords="積み上げ,割合,内訳,構成比,グラフ">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="エラーの内訳">
+<text class="t" x="40" y="80" text-anchor="start">先月</text><rect class="ba bar-x" x="150" y="50" width="258" height="46" rx="3"/><text class="s ta" x="280" y="79" text-anchor="middle">50%</text><rect class="b2 bar-x" x="410" y="50" width="154" height="46" rx="3"/><text class="s" x="488" y="79" text-anchor="middle">30%</text><rect class="b bar-x" x="566" y="50" width="102" height="46" rx="3"/><text class="s" x="618" y="79" text-anchor="middle">20%</text><text class="t" x="40" y="160" text-anchor="start">今月</text><rect class="ba bar-x" x="150" y="130" width="128" height="46" rx="3"/><text class="s ta" x="215" y="159" text-anchor="middle">25%</text><rect class="b2 bar-x" x="280" y="130" width="232" height="46" rx="3"/><text class="s" x="397" y="159" text-anchor="middle">45%</text><rect class="b bar-x" x="514" y="130" width="154" height="46" rx="3"/><text class="s" x="592" y="159" text-anchor="middle">30%</text><rect class="ba" x="150" y="272" width="18" height="18" rx="3"/><text class="s" x="176" y="286" text-anchor="start">タイムアウト</text><rect class="b2" x="300" y="272" width="18" height="18" rx="3"/><text class="s" x="326" y="286" text-anchor="start">入力の誤り</text><rect class="b" x="450" y="272" width="18" height="18" rx="3"/><text class="s" x="476" y="286" text-anchor="start">そのほか</text>
+  </svg></div>
+  <figcaption>タイムアウトの割合が半分になった</figcaption>
+</figure>
+<!-- /d:chart-06 -->
+<h3>100% 積み上げ棒</h3>
+<p>使う場面：内訳の割合の変化</p>
+<code>chart-06</code>
+</article>
+</div>
+</section>
+<section data-type="構造">
+<h2>構造</h2>
+<div class="grid">
+<article class="card">
+<!-- d:tree-03 -->
+<figure class="dg" id="tree-03" data-type="構造" data-shape="上から下の木" data-use="組織や分類の階層" data-keywords="階層,組織,分類">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="画面の分け方">
+<rect class="b" x="260" y="30" width="200" height="54" rx="10"/><text class="t" x="360" y="63" text-anchor="middle">アプリ</text><path class="ln" d="M360 84 V112 H160 V136"/><rect class="b" x="70" y="140" width="180" height="54" rx="10"/><text class="t" x="160" y="173" text-anchor="middle">公開</text><path class="ln thin" d="M160 194 V222"/><text class="s" x="160" y="238" text-anchor="middle">ログイン前</text><path class="ln" d="M360 84 V112 H360 V136"/><rect class="ba" x="270" y="140" width="180" height="54" rx="10"/><text class="t ta" x="360" y="173" text-anchor="middle">会員</text><path class="ln thin" d="M360 194 V222"/><text class="s" x="360" y="238" text-anchor="middle">ログイン後</text><path class="ln" d="M360 84 V112 H560 V136"/><rect class="b" x="470" y="140" width="180" height="54" rx="10"/><text class="t" x="560" y="173" text-anchor="middle">管理</text><path class="ln thin" d="M560 194 V222"/><text class="s" x="560" y="238" text-anchor="middle">社内だけ</text>
+  </svg></div>
+  <figcaption>まず3つに分け、その下は機能ごとにする</figcaption>
+</figure>
+<!-- /d:tree-03 -->
+<h3>上から下の木</h3>
+<p>使う場面：組織や分類の階層</p>
+<code>tree-03</code>
+</article>
+<article class="card">
+<!-- d:tree-04 -->
+<figure class="dg" id="tree-04" data-type="構造" data-shape="1つを3つに分解" data-use="名前や式を部品に分ける" data-keywords="分解,命名,ファイル名">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="ブランチ名の決まり">
+<rect class="b2" x="70" y="40" width="580" height="60" rx="12"/><text class="t mono" x="360" y="78" text-anchor="middle">feature/1234-add-login</text><path class="ln" d="M140 106 L138.66666666666669 160" marker-end="url(#ar)"/><rect class="b" x="40" y="166" width="197.33333333333334" height="58" rx="10"/><text class="t" x="138.66666666666669" y="201" text-anchor="middle">feature</text><text class="s" x="138.66666666666669" y="256" text-anchor="middle">種類</text><path class="ln" d="M360.00000000000006 106 L360.00000000000006 160" marker-end="url(#ar)"/><rect class="ba" x="261.33333333333337" y="166" width="197.33333333333334" height="58" rx="10"/><text class="t ta" x="360.00000000000006" y="201" text-anchor="middle">1234</text><text class="s" x="360.00000000000006" y="256" text-anchor="middle">チケットの番号</text><path class="ln" d="M580 106 L581.3333333333334 160" marker-end="url(#ar)"/><rect class="b" x="482.6666666666667" y="166" width="197.33333333333334" height="58" rx="10"/><text class="t" x="581.3333333333334" y="201" text-anchor="middle">add-login</text><text class="s" x="581.3333333333334" y="256" text-anchor="middle">内容</text>
+  </svg></div>
+  <figcaption>名前を見れば、種類・番号・内容が分かる</figcaption>
+</figure>
+<!-- /d:tree-04 -->
+<h3>1つを3つに分解</h3>
+<p>使う場面：名前や式を部品に分ける</p>
+<code>tree-04</code>
+</article>
+<article class="card">
+<!-- d:tree-06 -->
+<figure class="dg" id="tree-06" data-type="構造" data-shape="分解（4つ）" data-use="1つの設定を4つの部品に分ける" data-keywords="分解,設定,部品">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="URL の部品">
+<rect class="b2" x="70" y="40" width="580" height="60" rx="12"/><text class="t mono" x="360" y="78" text-anchor="middle">https://api.example.com/v1/users?limit=10</text><path class="ln" d="M140 106 L111 160" marker-end="url(#ar)"/><rect class="b" x="40" y="166" width="142" height="58" rx="10"/><text class="t" x="111" y="201" text-anchor="middle">https</text><text class="s" x="111" y="256" text-anchor="middle">方式</text><path class="ln" d="M277 106 L277 160" marker-end="url(#ar)"/><rect class="b" x="206" y="166" width="142" height="58" rx="10"/><text class="t" x="277" y="201" text-anchor="middle" style="font-size:13.5px">api.example.com</text><text class="s" x="277" y="256" text-anchor="middle">場所</text><path class="ln" d="M443 106 L443 160" marker-end="url(#ar)"/><rect class="ba" x="372" y="166" width="142" height="58" rx="10"/><text class="t ta" x="443" y="201" text-anchor="middle">/v1/users</text><text class="s" x="443" y="256" text-anchor="middle">中身</text><path class="ln" d="M580 106 L609 160" marker-end="url(#ar)"/><rect class="b" x="538" y="166" width="142" height="58" rx="10"/><text class="t" x="609" y="201" text-anchor="middle">limit=10</text><text class="s" x="609" y="256" text-anchor="middle">条件</text>
+  </svg></div>
+  <figcaption>どこを変えれば、どこが変わるか</figcaption>
+</figure>
+<!-- /d:tree-06 -->
+<h3>分解（4つ）</h3>
+<p>使う場面：1つの設定を4つの部品に分ける</p>
+<code>tree-06</code>
+</article>
+<article class="card">
+<!-- d:tree-08 -->
+<figure class="dg" id="tree-08" data-type="構造" data-shape="原因分解ツリー" data-use="障害や数字の変化の原因" data-keywords="原因,分解,ツリー,なぜ,障害">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="表示が遅い原因">
+<rect class="b" x="260" y="30" width="200" height="54" rx="10"/><text class="t" x="360" y="63" text-anchor="middle">表示が遅い</text><path class="ln" d="M360 84 V112 H160 V136"/><rect class="ba" x="70" y="140" width="180" height="54" rx="10"/><text class="t ta" x="160" y="173" text-anchor="middle">DB の読み込み</text><path class="ln thin" d="M160 194 V222"/><text class="s" x="160" y="238" text-anchor="middle">索引がない</text><path class="ln" d="M360 84 V112 H360 V136"/><rect class="b" x="270" y="140" width="180" height="54" rx="10"/><text class="t" x="360" y="173" text-anchor="middle">画像</text><path class="ln thin" d="M360 194 V222"/><text class="s" x="360" y="238" text-anchor="middle">大きいまま</text><path class="ln" d="M360 84 V112 H560 V136"/><rect class="b" x="470" y="140" width="180" height="54" rx="10"/><text class="t" x="560" y="173" text-anchor="middle">外部の API</text><path class="ln thin" d="M560 194 V222"/><text class="s" x="560" y="238" text-anchor="middle">応答待ち</text>
+  </svg></div>
+  <figcaption>いちばん効いているのは DB の読み込み</figcaption>
+</figure>
+<!-- /d:tree-08 -->
+<h3>原因分解ツリー</h3>
+<p>使う場面：障害や数字の変化の原因</p>
+<code>tree-08</code>
+</article>
+</div>
+</section>
+<section data-type="層">
+<h2>層</h2>
+<div class="grid">
+<article class="card">
+<!-- d:layer-01 -->
+<figure class="dg" id="layer-01" data-type="層" data-shape="3層の積み重ね" data-use="下が上を支える構成" data-keywords="層,土台,アーキテクチャ">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="3層の構成">
+<path class="ln" d="M680 280 V46" marker-end="url(#ar)"/><rect class="b" x="60" y="40" width="600" height="64" rx="10"/><text class="t" x="360" y="69" text-anchor="middle">画面</text><text class="s" x="360" y="92" text-anchor="middle">見せる</text><path class="ln" d="M360 124 v-18" marker-end="url(#ar)"/><rect class="ba" x="135" y="126" width="450" height="64" rx="10"/><text class="t ta" x="360" y="155" text-anchor="middle">API</text><text class="s" x="360" y="178" text-anchor="middle">決まりを守る</text><path class="ln" d="M360 210 v-18" marker-end="url(#ar)"/><rect class="b" x="210" y="212" width="300" height="64" rx="10"/><text class="t" x="360" y="241" text-anchor="middle">データベース</text><text class="s" x="360" y="264" text-anchor="middle">覚えておく</text>
+  </svg></div>
+  <figcaption>画面はデータを直接さわらない</figcaption>
+</figure>
+<!-- /d:layer-01 -->
+<h3>3層の積み重ね</h3>
+<p>使う場面：下が上を支える構成</p>
+<code>layer-01</code>
+</article>
+<article class="card">
+<!-- d:layer-04 -->
+<figure class="dg" id="layer-04" data-type="層" data-shape="名前と中身の層" data-use="層ごとに何が入るか" data-keywords="層,中身,一覧">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="層ごとに置くもの">
+<rect class="b" x="30" y="30" width="660" height="56" rx="10"/><rect class="b2" x="30" y="30" width="170" height="56" rx="10"/><text class="t" x="115" y="64" text-anchor="middle">画面</text><rect class="paper" x="220" y="42" width="56" height="32" rx="16"/><text class="s" x="248" y="63" text-anchor="middle">表示</text><rect class="paper" x="286" y="42" width="56" height="32" rx="16"/><text class="s" x="314" y="63" text-anchor="middle">入力</text><rect class="b" x="30" y="98" width="660" height="56" rx="10"/><rect class="b2" x="30" y="98" width="170" height="56" rx="10"/><text class="t" x="115" y="132" text-anchor="middle">API</text><rect class="paper" x="220" y="110" width="56" height="32" rx="16"/><text class="s" x="248" y="131" text-anchor="middle">検査</text><rect class="paper" x="286" y="110" width="56" height="32" rx="16"/><text class="s" x="314" y="131" text-anchor="middle">権限</text><rect class="ba" x="30" y="166" width="660" height="56" rx="10"/><rect class="b2" x="30" y="166" width="170" height="56" rx="10"/><text class="t" x="115" y="200" text-anchor="middle">サービス</text><rect class="paper" x="220" y="178" width="112" height="32" rx="16"/><text class="s" x="276" y="199" text-anchor="middle">業務の決まり</text><rect class="b" x="30" y="234" width="660" height="56" rx="10"/><rect class="b2" x="30" y="234" width="170" height="56" rx="10"/><text class="t" x="115" y="268" text-anchor="middle">DB</text><rect class="paper" x="220" y="246" width="56" height="32" rx="16"/><text class="s" x="248" y="267" text-anchor="middle">保存</text>
+  </svg></div>
+  <figcaption>決まりは、真ん中の層にだけ書く</figcaption>
+</figure>
+<!-- /d:layer-04 -->
+<h3>名前と中身の層</h3>
+<p>使う場面：層ごとに何が入るか</p>
+<code>layer-04</code>
+</article>
+<article class="card">
+<!-- d:layer-05 -->
+<figure class="dg" id="layer-05" data-type="層" data-shape="ピラミッド（3段）" data-use="3段の優先度" data-keywords="ピラミッド,3段,優先">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="テストの割合">
+<path class="b" d="M360 30 H360 L440 116.66666666666667 H280 Z"/><text class="t" x="360" y="87.33333333333334" text-anchor="middle">E2E</text><path class="b" d="M280 116.66666666666667 H440 L520 203.33333333333334 H199.99999999999997 Z"/><text class="t" x="360" y="166" text-anchor="middle">結合</text><path class="ba" d="M199.99999999999997 203.33333333333334 H520 L600 290 H120 Z"/><text class="t ta" x="360" y="252.66666666666669" text-anchor="middle">単体</text>
+  </svg></div>
+  <figcaption>下ほど多く、上ほど少なく書く</figcaption>
+</figure>
+<!-- /d:layer-05 -->
+<h3>ピラミッド（3段）</h3>
+<p>使う場面：3段の優先度</p>
+<code>layer-05</code>
+</article>
+<article class="card">
+<!-- d:layer-06 -->
+<figure class="dg" id="layer-06" data-type="層" data-shape="5層の積み重ね" data-use="細かく分けた層" data-keywords="層,5層,スタック">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="ネットワークの層">
+<path class="ln" d="M680 280 V46" marker-end="url(#ar)"/><rect class="b" x="60" y="40" width="600" height="39.2" rx="10"/><text class="t" x="360" y="65.6" text-anchor="middle">画面</text><path class="ln" d="M360 87.2 v-6" marker-end="url(#ar)"/><rect class="b" x="97.5" y="89.2" width="525" height="39.2" rx="10"/><text class="t" x="360" y="114.80000000000001" text-anchor="middle">API</text><path class="ln" d="M360 136.4 v-6" marker-end="url(#ar)"/><rect class="b" x="135" y="138.4" width="450" height="39.2" rx="10"/><text class="t" x="360" y="164" text-anchor="middle">サービス</text><path class="ln" d="M360 185.60000000000002 v-6" marker-end="url(#ar)"/><rect class="b" x="172.5" y="187.60000000000002" width="375" height="39.2" rx="10"/><text class="t" x="360" y="213.20000000000002" text-anchor="middle">データベース</text><path class="ln" d="M360 234.8 v-6" marker-end="url(#ar)"/><rect class="ba" x="210" y="236.8" width="300" height="39.2" rx="10"/><text class="t ta" x="360" y="262.40000000000003" text-anchor="middle">ネットワーク</text>
+  </svg></div>
+  <figcaption>困ったら下の層から確かめる</figcaption>
+</figure>
+<!-- /d:layer-06 -->
+<h3>5層の積み重ね</h3>
+<p>使う場面：細かく分けた層</p>
+<code>layer-06</code>
+</article>
+</div>
+</section>
+<section data-type="時間">
+<h2>時間</h2>
+<div class="grid">
+<article class="card">
+<!-- d:time-04 -->
+<figure class="dg" id="time-04" data-type="時間" data-shape="横のタイムライン" data-use="出来事を時間の順に並べる" data-keywords="年表,経緯,タイムライン">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="これまでの経緯">
+<path class="ln" d="M30 200 H690" marker-end="url(#ar)"/><circle class="badge" cx="60" cy="200" r="9"/><text class="s" x="60" y="232" text-anchor="middle">1月</text><path class="ln thin" d="M60 190 V132"/><rect class="b" x="-10" y="82" width="140" height="48" rx="10"/><text class="t" x="60" y="112" text-anchor="middle">1台で動かす</text><circle class="badge-a" cx="260" cy="200" r="9"/><text class="s" x="260" y="232" text-anchor="middle">3月</text><path class="ln thin" d="M260 190 V152"/><rect class="ba" x="190" y="102" width="140" height="48" rx="10"/><text class="t ta" x="260" y="132" text-anchor="middle">障害が起きる</text><circle class="badge" cx="460" cy="200" r="9"/><text class="s" x="460" y="232" text-anchor="middle">6月</text><path class="ln thin" d="M460 190 V132"/><rect class="b" x="390" y="82" width="140" height="48" rx="10"/><text class="t" x="460" y="112" text-anchor="middle">2台に分ける</text><circle class="badge" cx="660" cy="200" r="9"/><text class="s" x="660" y="232" text-anchor="middle">9月</text><path class="ln thin" d="M660 190 V152"/><rect class="b" x="590" y="102" width="140" height="48" rx="10"/><text class="t" x="660" y="132" text-anchor="middle">自動で増やす</text>
+  </svg></div>
+  <figcaption>3月の障害から、今の構成になった</figcaption>
+</figure>
+<!-- /d:time-04 -->
+<h3>横のタイムライン</h3>
+<p>使う場面：出来事を時間の順に並べる</p>
+<code>time-04</code>
+</article>
+<article class="card">
+<!-- d:time-06 -->
+<figure class="dg" id="time-06" data-type="時間" data-shape="矢羽根のロードマップ" data-use="段階と、各段階でやること" data-keywords="ロードマップ,フェーズ,計画">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="移行の3段階">
+<path class="b" d="M40 50 H235.33333333333334 L257.33333333333337 82 L235.33333333333334 114 H40 L62 82 Z"/><text class="t" x="150.66666666666669" y="89" text-anchor="middle">用意する</text><text class="s" x="146.66666666666669" y="160" text-anchor="middle">新しい DB を作る</text><text class="s" x="146.66666666666669" y="196" text-anchor="middle">データを写す</text><path class="ba" d="M253.33333333333334 50 H448.6666666666667 L470.6666666666667 82 L448.6666666666667 114 H253.33333333333334 L275.33333333333337 82 Z"/><text class="t ta" x="364" y="89" text-anchor="middle">並べて動かす</text><text class="s" x="360" y="160" text-anchor="middle">両方に書く</text><text class="s" x="360" y="196" text-anchor="middle">結果を比べる</text><path class="b" d="M466.6666666666667 50 H662 L684 82 L662 114 H466.6666666666667 L488.6666666666667 82 Z"/><text class="t" x="577.3333333333334" y="89" text-anchor="middle">切り替える</text><text class="s" x="573.3333333333334" y="160" text-anchor="middle">新しい方だけ使う</text><text class="s" x="573.3333333333334" y="196" text-anchor="middle">古い方を消す</text>
+  </svg></div>
+  <figcaption>いまは2段目。新旧を並べて動かしている</figcaption>
+</figure>
+<!-- /d:time-06 -->
+<h3>矢羽根のロードマップ</h3>
+<p>使う場面：段階と、各段階でやること</p>
+<code>time-06</code>
+</article>
+<article class="card">
+<!-- d:time-07 -->
+<figure class="dg" id="time-07" data-type="時間" data-shape="ガント" data-use="作業の期間と重なり" data-keywords="ガント,期間,スケジュール">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="4つの作業の期間">
+<text class="s" x="220" y="40" text-anchor="middle">1週</text><path class="ln thin dash" d="M220 52 V292"/><text class="s" x="376.66666666666663" y="40" text-anchor="middle">2週</text><path class="ln thin dash" d="M376.66666666666663 52 V292"/><text class="s" x="533.3333333333333" y="40" text-anchor="middle">3週</text><path class="ln thin dash" d="M533.3333333333333 52 V292"/><text class="s" x="690" y="40" text-anchor="middle">4週</text><path class="ln thin dash" d="M690 52 V292"/><text class="t" x="40" y="88" text-anchor="start">設計</text><rect class="b2" x="220" y="70" width="141" height="26" rx="6"/><text class="t" x="40" y="143" text-anchor="start">実装</text><rect class="b2" x="337.5" y="125" width="235" height="26" rx="6"/><text class="t" x="40" y="198" text-anchor="start">テスト</text><rect class="ba" x="431.5" y="180" width="211.5" height="26" rx="6"/><text class="t" x="40" y="253" text-anchor="start">公開</text><rect class="b2" x="619.5" y="235" width="70.50000000000001" height="26" rx="6"/>
+  </svg></div>
+  <figcaption>テストは実装と重ねて進める</figcaption>
+</figure>
+<!-- /d:time-07 -->
+<h3>ガント</h3>
+<p>使う場面：作業の期間と重なり</p>
+<code>time-07</code>
+</article>
+</div>
+</section>
+<section data-type="中心・関係">
+<h2>中心・関係</h2>
+<div class="grid">
+<article class="card">
+<!-- d:hub-01 -->
+<figure class="dg" id="hub-01" data-type="中心・関係" data-shape="中心から5方向" data-use="1つの決まりが全体に効く" data-keywords="中心,決まり,放射">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="認証の共通部品">
+<rect class="ba" x="275" y="125" width="170" height="70" rx="10"/><text class="t ta" x="360" y="157" text-anchor="middle">認証</text><text class="s" x="360" y="180" text-anchor="middle">共通の部品</text><rect class="b" x="292" y="30" width="136" height="44" rx="10"/><text class="t" x="360" y="58" text-anchor="middle">管理画面</text><path class="ln" d="M360 119 L360 81" marker-end="url(#ar)"/><rect class="b" x="529.7641290737884" y="104.62616460750567" width="136" height="44" rx="10"/><text class="t" x="597.7641290737884" y="132.62616460750567" text-anchor="middle">お客さまの画面</text><path class="ln" d="M451 147.22675690169197 L522.7641290737884 137.15356276545185" marker-end="url(#ar)"/><rect class="b" x="438.9463130731183" y="225.37383539249433" width="136" height="44" rx="10"/><text class="t" x="506.9463130731183" y="253.37383539249433" text-anchor="middle">アプリ</text><path class="ln" d="M428.9542677042125 201 L458.17378225794357 218.37383539249433" marker-end="url(#ar)"/><rect class="b" x="145.05368692688174" y="225.37383539249433" width="136" height="44" rx="10"/><text class="t" x="213.05368692688174" y="253.37383539249433" text-anchor="middle">API</text><path class="ln" d="M291.0457322957875 201 L261.82621774205643 218.37383539249433" marker-end="url(#ar)"/><rect class="b" x="54.23587092621159" y="104.6261646075057" width="136" height="44" rx="10"/><text class="t" x="122.23587092621159" y="132.6261646075057" text-anchor="middle">バッチ</text><path class="ln" d="M269 147.226756901692 L197.2358709262116 137.15356276545185" marker-end="url(#ar)"/>
+  </svg></div>
+  <figcaption>認証を1か所に置けば、どの画面も同じ確かめ方になる</figcaption>
+</figure>
+<!-- /d:hub-01 -->
+<h3>中心から5方向</h3>
+<p>使う場面：1つの決まりが全体に効く</p>
+<code>hub-01</code>
+</article>
+<article class="card">
+<!-- d:hub-02 -->
+<figure class="dg" id="hub-02" data-type="中心・関係" data-shape="中心へ集まる" data-use="まわりから1つに集まる" data-keywords="集約,中心,入口">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="ログが集まる先">
+<rect class="ba" x="275" y="125" width="170" height="70" rx="10"/><text class="t ta" x="360" y="157" text-anchor="middle">ログの置き場</text><text class="s" x="360" y="180" text-anchor="middle">1か所</text><rect class="b" x="292" y="30" width="136" height="44" rx="10"/><text class="t" x="360" y="58" text-anchor="middle">画面</text><path class="ln" d="M360 80 L360 118" marker-end="url(#ar)"/><rect class="b" x="542" y="138" width="136" height="44" rx="10"/><text class="t" x="610" y="166" text-anchor="middle">API</text><path class="ln" d="M536 160 L452 160" marker-end="url(#ar)"/><rect class="b" x="292" y="246" width="136" height="44" rx="10"/><text class="t" x="360" y="274" text-anchor="middle">ワーカー</text><path class="ln" d="M360 240 L360 202" marker-end="url(#ar)"/><rect class="b" x="42" y="138" width="136" height="44" rx="10"/><text class="t" x="110" y="166" text-anchor="middle">DB</text><path class="ln" d="M184 160 L268 160" marker-end="url(#ar)"/>
+  </svg></div>
+  <figcaption>どのサービスのログも、1か所で探せる</figcaption>
+</figure>
+<!-- /d:hub-02 -->
+<h3>中心へ集まる</h3>
+<p>使う場面：まわりから1つに集まる</p>
+<code>hub-02</code>
+</article>
+<article class="card">
+<!-- d:hub-04 -->
+<figure class="dg" id="hub-04" data-type="中心・関係" data-shape="中心と6方向" data-use="中心が多くの相手とやりとりする" data-keywords="中心,双方向,連携">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="API とつながる相手">
+<rect class="ba" x="275" y="125" width="170" height="70" rx="10"/><text class="t ta" x="360" y="157" text-anchor="middle">API</text><text class="s" x="360" y="180" text-anchor="middle">窓口</text><rect class="b" x="292" y="30" width="136" height="44" rx="10"/><text class="t" x="360" y="58" text-anchor="middle">画面</text><path class="ln" d="M360 119 L360 81" marker-end="url(#ar)" marker-start="url(#ar)"/><rect class="b" x="508.5063509461097" y="84" width="136" height="44" rx="10"/><text class="t" x="576.5063509461097" y="112" text-anchor="middle">アプリ</text><path class="ln" d="M451 137.30320621761743 L501.5063509461097 124.70614872174387" marker-end="url(#ar)" marker-start="url(#ar)"/><rect class="b" x="508.5063509461097" y="191.99999999999997" width="136" height="44" rx="10"/><text class="t" x="576.5063509461097" y="219.99999999999997" text-anchor="middle">決済</text><path class="ln" d="M451 182.69679378238254 L501.5063509461097 195.2938512782561" marker-end="url(#ar)" marker-start="url(#ar)"/><rect class="b" x="292" y="246" width="136" height="44" rx="10"/><text class="t" x="360" y="274" text-anchor="middle">メール</text><path class="ln" d="M360 201 L360 239" marker-end="url(#ar)" marker-start="url(#ar)"/><rect class="b" x="75.49364905389038" y="192.00000000000003" width="136" height="44" rx="10"/><text class="t" x="143.49364905389038" y="220.00000000000003" text-anchor="middle">分析</text><path class="ln" d="M269 182.6967937823826 L218.49364905389038 195.29385127825614" marker-end="url(#ar)" marker-start="url(#ar)"/><rect class="b" x="75.49364905389035" y="83.99999999999999" width="136" height="44" rx="10"/><text class="t" x="143.49364905389035" y="111.99999999999999" text-anchor="middle">管理画面</text><path class="ln" d="M269 137.30320621761743 L218.49364905389035 124.70614872174386" marker-end="url(#ar)" marker-start="url(#ar)"/>
+  </svg></div>
+  <figcaption>API が、6つの相手との窓口になる</figcaption>
+</figure>
+<!-- /d:hub-04 -->
+<h3>中心と6方向</h3>
+<p>使う場面：中心が多くの相手とやりとりする</p>
+<code>hub-04</code>
+</article>
+<article class="card">
+<!-- d:hub-06 -->
+<figure class="dg" id="hub-06" data-type="中心・関係" data-shape="関係図" data-use="いくつもの要素の関係" data-keywords="関係図,ネットワーク,依存">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="サービスの関係">
+<path class="ln thin" d="M130 70 L360 50"/><rect class="paper" x="225" y="48" width="40" height="24" rx="6"/><text class="s" x="245" y="65" text-anchor="middle">呼ぶ</text><path class="ln thin" d="M360 50 L360 170"/><rect class="paper" x="326" y="98" width="68" height="24" rx="6"/><text class="s" x="360" y="115" text-anchor="middle">確かめる</text><path class="ln thin" d="M360 50 L590 70"/><path class="ln thin" d="M360 50 L150 260"/><path class="ln thin" d="M150 260 L570 260"/><path class="ln thin" d="M590 70 L360 170"/><rect class="b" x="60" y="47" width="140" height="46" rx="10"/><text class="t" x="130" y="76" text-anchor="middle">画面</text><rect class="b" x="290" y="27" width="140" height="46" rx="10"/><text class="t" x="360" y="56" text-anchor="middle">API</text><rect class="b" x="520" y="47" width="140" height="46" rx="10"/><text class="t" x="590" y="76" text-anchor="middle">決済</text><rect class="b" x="80" y="237" width="140" height="46" rx="10"/><text class="t" x="150" y="266" text-anchor="middle">通知</text><rect class="b" x="500" y="237" width="140" height="46" rx="10"/><text class="t" x="570" y="266" text-anchor="middle">分析</text><rect class="ba" x="290" y="147" width="140" height="46" rx="10"/><text class="t ta" x="360" y="176" text-anchor="middle">認証</text>
+  </svg></div>
+  <figcaption>止めると困るのは、真ん中の認証</figcaption>
+</figure>
+<!-- /d:hub-06 -->
+<h3>関係図</h3>
+<p>使う場面：いくつもの要素の関係</p>
+<code>hub-06</code>
+</article>
+</div>
+</section>
+<section data-type="集まる・分かれる">
+<h2>集まる・分かれる</h2>
+<div class="grid">
+<article class="card">
+<!-- d:merge-01 -->
+<figure class="dg" id="merge-01" data-type="集まる・分かれる" data-shape="4つの入口が1つへ" data-use="ばらばらの入口が1か所に集まる" data-keywords="合流,入口,集約">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="4つの入口">
+<rect class="b" x="40" y="23" width="150" height="44" rx="10"/><text class="t" x="115" y="51" text-anchor="middle">画面</text><path class="ln" d="M194 45 C320 45 320 160 452 160" marker-end="url(#ar)"/><rect class="b" x="40" y="99.66666666666667" width="150" height="44" rx="10"/><text class="t" x="115" y="127.66666666666667" text-anchor="middle">アプリ</text><path class="ln" d="M194 121.66666666666667 C320 121.66666666666667 320 160 452 160" marker-end="url(#ar)"/><rect class="b" x="40" y="176.33333333333334" width="150" height="44" rx="10"/><text class="t" x="115" y="204.33333333333334" text-anchor="middle">外部の API</text><path class="ln" d="M194 198.33333333333334 C320 198.33333333333334 320 160 452 160" marker-end="url(#ar)"/><rect class="b" x="40" y="253" width="150" height="44" rx="10"/><text class="t" x="115" y="281" text-anchor="middle">CSV</text><path class="ln" d="M194 275 C320 275 320 160 452 160" marker-end="url(#ar)"/><rect class="ba" x="460" y="100" width="200" height="120" rx="10"/><text class="t ta" x="560" y="166" text-anchor="middle">注文の処理</text><text class="s" x="560" y="262" text-anchor="middle">入口ごとに検査だけ分ける</text>
+  </svg></div>
+  <figcaption>どこから届いても、処理は1つ</figcaption>
+</figure>
+<!-- /d:merge-01 -->
+<h3>4つの入口が1つへ</h3>
+<p>使う場面：ばらばらの入口が1か所に集まる</p>
+<code>merge-01</code>
+</article>
+<article class="card">
+<!-- d:merge-03 -->
+<figure class="dg" id="merge-03" data-type="集まる・分かれる" data-shape="1つから4つへ" data-use="1つの元から振り分ける" data-keywords="振り分け,分配,ルーティング">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="通知の振り分け">
+<rect class="ba" x="40" y="110" width="180" height="100" rx="10"/><text class="t ta" x="130" y="157" text-anchor="middle">通知</text><text class="s" x="130" y="180" text-anchor="middle">届いたまま</text><rect class="b" x="520" y="23" width="170" height="44" rx="10"/><text class="t" x="605" y="51" text-anchor="middle">メール</text><path class="ln" d="M226 160 C380 160 380 45 514 45" marker-end="url(#ar)"/><rect class="b" x="520" y="99.66666666666667" width="170" height="44" rx="10"/><text class="t" x="605" y="127.66666666666667" text-anchor="middle">Slack</text><path class="ln" d="M226 160 C380 160 380 121.66666666666667 514 121.66666666666667" marker-end="url(#ar)"/><rect class="b" x="520" y="176.33333333333334" width="170" height="44" rx="10"/><text class="t" x="605" y="204.33333333333334" text-anchor="middle">アプリ</text><path class="ln" d="M226 160 C380 160 380 198.33333333333334 514 198.33333333333334" marker-end="url(#ar)"/><rect class="b" x="520" y="253" width="170" height="44" rx="10"/><text class="t" x="605" y="281" text-anchor="middle">保存だけ</text><path class="ln" d="M226 160 C380 160 380 275 514 275" marker-end="url(#ar)"/>
+  </svg></div>
+  <figcaption>種類を見て、4つの送り先へ配る</figcaption>
+</figure>
+<!-- /d:merge-03 -->
+<h3>1つから4つへ</h3>
+<p>使う場面：1つの元から振り分ける</p>
+<code>merge-03</code>
+</article>
+<article class="card">
+<!-- d:merge-04 -->
+<figure class="dg" id="merge-04" data-type="集まる・分かれる" data-shape="入口→中継→出口" data-use="多くを1つで受けて多くへ返す" data-keywords="中継,ハブ,入出力">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="問い合わせの受付">
+<rect class="b" x="30" y="49" width="140" height="42" rx="10"/><text class="t" x="100" y="76" text-anchor="middle">メール</text><path class="ln" d="M174 70 C230 70 230 160 282 160" marker-end="url(#ar)"/><rect class="b" x="30" y="139" width="140" height="42" rx="10"/><text class="t" x="100" y="166" text-anchor="middle">Slack</text><path class="ln" d="M174 160 C230 160 230 160 282 160" marker-end="url(#ar)"/><rect class="b" x="30" y="229" width="140" height="42" rx="10"/><text class="t" x="100" y="256" text-anchor="middle">フォーム</text><path class="ln" d="M174 250 C230 250 230 160 282 160" marker-end="url(#ar)"/><rect class="ba" x="290" y="120" width="140" height="80" rx="10"/><text class="t ta" x="360" y="157" text-anchor="middle">受付</text><text class="s" x="360" y="180" text-anchor="middle">1か所</text><rect class="b" x="550" y="49" width="140" height="42" rx="10"/><text class="t" x="620" y="76" text-anchor="middle">営業</text><path class="ln" d="M436 160 C490 160 490 70 544 70" marker-end="url(#ar)"/><rect class="b" x="550" y="139" width="140" height="42" rx="10"/><text class="t" x="620" y="166" text-anchor="middle">開発</text><path class="ln" d="M436 160 C490 160 490 160 544 160" marker-end="url(#ar)"/><rect class="b" x="550" y="229" width="140" height="42" rx="10"/><text class="t" x="620" y="256" text-anchor="middle">サポート</text><path class="ln" d="M436 160 C490 160 490 250 544 250" marker-end="url(#ar)"/>
+  </svg></div>
+  <figcaption>真ん中で受ければ、担当は増やせる</figcaption>
+</figure>
+<!-- /d:merge-04 -->
+<h3>入口→中継→出口</h3>
+<p>使う場面：多くを1つで受けて多くへ返す</p>
+<code>merge-04</code>
+</article>
+</div>
+</section>
+<section data-type="つなぐ">
+<h2>つなぐ</h2>
+<div class="grid">
+<article class="card">
+<!-- d:link-01 -->
+<figure class="dg" id="link-01" data-type="つなぐ" data-shape="A と B を中継でつなぐ" data-use="2つの道具が間の仕組みでつながる" data-keywords="中継,接続,MCP">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="画面と外部サービス">
+<rect class="b" x="40" y="70" width="200" height="180" rx="12"/><text class="t" x="140" y="104" text-anchor="middle">画面</text><text class="s" x="140" y="146" text-anchor="middle">注文</text><text class="s" x="140" y="178" text-anchor="middle">支払い</text><text class="s" x="140" y="210" text-anchor="middle">履歴</text><rect class="b" x="480" y="70" width="200" height="180" rx="12"/><text class="t" x="580" y="104" text-anchor="middle">決済サービス</text><text class="s" x="580" y="146" text-anchor="middle">与信</text><text class="s" x="580" y="178" text-anchor="middle">売上</text><text class="s" x="580" y="210" text-anchor="middle">返金</text><rect class="ba" x="290" y="128" width="140" height="64" rx="10"/><text class="t ta" x="360" y="166" text-anchor="middle">中継の API</text><path class="ln la" d="M246 160 h38" marker-end="url(#ara)" marker-start="url(#ara)"/><path class="ln la" d="M436 160 h38" marker-end="url(#ara)" marker-start="url(#ara)"/>
+  </svg></div>
+  <figcaption>中継を挟めば、外部の都合が画面に漏れない</figcaption>
+</figure>
+<!-- /d:link-01 -->
+<h3>A と B を中継でつなぐ</h3>
+<p>使う場面：2つの道具が間の仕組みでつながる</p>
+<code>link-01</code>
+</article>
+<article class="card">
+<!-- d:link-03 -->
+<figure class="dg" id="link-03" data-type="つなぐ" data-shape="鎖の4つ" data-use="4段の受け渡し" data-keywords="連鎖,4段,データの流れ">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="データの流れ">
+<rect class="b" x="40" y="128" width="115" height="64" rx="10"/><text class="t" x="97.5" y="166" text-anchor="middle">取り込み</text><path class="ln" d="M160 160 h50" marker-end="url(#ar)"/><rect class="b" x="215" y="128" width="115" height="64" rx="10"/><text class="t" x="272.5" y="166" text-anchor="middle">整形</text><path class="ln" d="M335 160 h50" marker-end="url(#ar)"/><rect class="ba" x="390" y="128" width="115" height="64" rx="10"/><text class="t ta" x="447.5" y="166" text-anchor="middle">保存</text><path class="ln" d="M510 160 h50" marker-end="url(#ar)"/><rect class="b" x="565" y="128" width="115" height="64" rx="10"/><text class="t" x="622.5" y="166" text-anchor="middle">表示</text>
+  </svg></div>
+  <figcaption>どの段も、前の段の出力だけを読む</figcaption>
+</figure>
+<!-- /d:link-03 -->
+<h3>鎖の4つ</h3>
+<p>使う場面：4段の受け渡し</p>
+<code>link-03</code>
+</article>
+<article class="card">
+<!-- d:link-04 -->
+<figure class="dg" id="link-04" data-type="つなぐ" data-shape="行き来の2つ" data-use="2つの間を行き来する同期" data-keywords="同期,双方向,やりとり">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="手元とサーバーの同期">
+<rect class="b" x="40" y="110" width="200" height="100" rx="10"/><text class="t" x="140" y="157" text-anchor="middle">手元</text><text class="s" x="140" y="180" text-anchor="middle">オフライン</text><rect class="b" x="480" y="110" width="200" height="100" rx="10"/><text class="t" x="580" y="157" text-anchor="middle">サーバー</text><text class="s" x="580" y="180" text-anchor="middle">正のデータ</text><path class="ln la" d="M246 130 Q360 60 474 130" marker-end="url(#ara)"/><path class="ln" d="M474 190 Q360 260 246 190" marker-end="url(#ar)"/><text class="s ta" x="360" y="82" text-anchor="middle">つながったら送る</text><text class="s" x="360" y="252" text-anchor="middle">起動時に受け取る</text>
+  </svg></div>
+  <figcaption>書いた方が、もう一方へ届く</figcaption>
+</figure>
+<!-- /d:link-04 -->
+<h3>行き来の2つ</h3>
+<p>使う場面：2つの間を行き来する同期</p>
+<code>link-04</code>
+</article>
+<article class="card">
+<!-- d:link-05 -->
+<figure class="dg" id="link-05" data-type="つなぐ" data-shape="A と B を中継でつなぐ（API）" data-use="画面とデータを API でつなぐ" data-keywords="API,接続,中継">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="画面とデータ">
+<rect class="b" x="40" y="70" width="200" height="180" rx="12"/><text class="t" x="140" y="104" text-anchor="middle">画面</text><text class="s" x="140" y="146" text-anchor="middle">一覧</text><text class="s" x="140" y="178" text-anchor="middle">詳細</text><text class="s" x="140" y="210" text-anchor="middle">フォーム</text><rect class="b" x="480" y="70" width="200" height="180" rx="12"/><text class="t" x="580" y="104" text-anchor="middle">データベース</text><text class="s" x="580" y="146" text-anchor="middle">users</text><text class="s" x="580" y="178" text-anchor="middle">orders</text><text class="s" x="580" y="210" text-anchor="middle">items</text><rect class="ba" x="290" y="128" width="140" height="64" rx="10"/><text class="t ta" x="360" y="166" text-anchor="middle">API</text><path class="ln la" d="M246 160 h38" marker-end="url(#ara)" marker-start="url(#ara)"/><path class="ln la" d="M436 160 h38" marker-end="url(#ara)" marker-start="url(#ara)"/>
+  </svg></div>
+  <figcaption>画面はデータを直接さわらず、API を通す</figcaption>
+</figure>
+<!-- /d:link-05 -->
+<h3>A と B を中継でつなぐ（API）</h3>
+<p>使う場面：画面とデータを API でつなぐ</p>
+<code>link-05</code>
+</article>
+</div>
+</section>
+<section data-type="循環">
+<h2>循環</h2>
+<div class="grid">
+<article class="card">
+<!-- d:cycle-03 -->
+<figure class="dg" id="cycle-03" data-type="循環" data-shape="3点の循環" data-use="短いくり返し" data-keywords="循環,3つ,改善">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="作る、測る、学ぶ">
+<rect class="b" x="285" y="30" width="150" height="44" rx="10"/><circle class="badge" cx="303" cy="52" r="15"/><text class="n" x="303" y="57.5" text-anchor="middle">1</text><text class="t" x="372" y="58" text-anchor="middle">作る</text><rect class="b" x="501.5063509461097" y="191.99999999999997" width="150" height="44" rx="10"/><circle class="badge" cx="519.5063509461097" cy="213.99999999999997" r="15"/><text class="n" x="519.5063509461097" y="219.49999999999997" text-anchor="middle">2</text><text class="t" x="588.5063509461097" y="219.99999999999997" text-anchor="middle">測る</text><rect class="b" x="68.49364905389038" y="192.00000000000003" width="150" height="44" rx="10"/><circle class="badge" cx="86.49364905389038" cy="214.00000000000003" r="15"/><text class="n" x="86.49364905389038" y="219.50000000000003" text-anchor="middle">3</text><text class="t" x="155.49364905389038" y="220.00000000000003" text-anchor="middle">学ぶ</text><path class="ln" d="M425.4029601816373 79 Q516.9671044359295 116.8 558.7425839831958 184.99999999999997" marker-end="url(#ar)"/><path class="ln" d="M496.5063509461097 225.97193518191605 Q360.00000000000006 246.4 225.49364905389038 226.271233561464" marker-end="url(#ar)"/><path class="ln" d="M160.03232864005153 187.00000000000003 Q203.03289556407054 116.8 289.7523761012044 81" marker-end="url(#ar)"/>
+  </svg></div>
+  <figcaption>3つを速く回す</figcaption>
+</figure>
+<!-- /d:cycle-03 -->
+<h3>3点の循環</h3>
+<p>使う場面：短いくり返し</p>
+<code>cycle-03</code>
+</article>
+<article class="card">
+<!-- d:cycle-04 -->
+<figure class="dg" id="cycle-04" data-type="循環" data-shape="5点の循環" data-use="5つの段がまわる" data-keywords="循環,5段,運用">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="ジョブの再試行">
+<rect class="ba" x="295" y="130" width="130" height="60" rx="10"/><text class="t ta" x="360" y="166" text-anchor="middle">上限で止める</text><rect class="b" x="292" y="30" width="136" height="44" rx="10"/><circle class="badge" cx="310" cy="52" r="15"/><text class="n" x="310" y="57.5" text-anchor="middle">1</text><text class="t" x="372" y="58" text-anchor="middle">取り出す</text><rect class="b" x="529.7641290737884" y="104.62616460750567" width="136" height="44" rx="10"/><circle class="badge" cx="547.7641290737884" cy="126.62616460750567" r="15"/><text class="n" x="547.7641290737884" y="132.12616460750567" text-anchor="middle">2</text><text class="t" x="609.7641290737884" y="132.62616460750567" text-anchor="middle">実行</text><rect class="b" x="438.9463130731183" y="225.37383539249433" width="136" height="44" rx="10"/><circle class="badge" cx="456.9463130731183" cy="247.37383539249433" r="15"/><text class="n" x="456.9463130731183" y="252.87383539249433" text-anchor="middle">3</text><text class="t" x="518.9463130731183" y="253.37383539249433" text-anchor="middle">結果を見る</text><rect class="b" x="145.05368692688174" y="225.37383539249433" width="136" height="44" rx="10"/><circle class="badge" cx="163.05368692688174" cy="247.37383539249433" r="15"/><text class="n" x="163.05368692688174" y="252.87383539249433" text-anchor="middle">4</text><text class="t" x="225.05368692688174" y="253.37383539249433" text-anchor="middle">待つ</text><rect class="b" x="54.23587092621159" y="104.6261646075057" width="136" height="44" rx="10"/><circle class="badge" cx="72.23587092621159" cy="126.6261646075057" r="15"/><text class="n" x="72.23587092621159" y="132.1261646075057" text-anchor="middle">5</text><text class="t" x="134.2358709262116" y="132.6261646075057" text-anchor="middle">やり直す</text><path class="ln" d="M433 49.84061863226875 Q532.3789935784965 46.900931686004526 573.9803298940423 97.62616460750567" marker-end="url(#ar)"/><path class="ln" d="M612.2739863159961 153.62616460750567 Q638.9150705565073 203.2 581.9463130731183 222.26912335598" marker-end="url(#ar)"/><path class="ln" d="M433.9463130731183 273.4171835388817 Q360 299.79813662799097 288.0536869268817 274.130699926454" marker-end="url(#ar)"/><path class="ln" d="M140.05368692688174 222.9385823436204 Q81.08492944349268 203.2 106.65120944384026 155.6261646075057" marker-end="url(#ar)"/><path class="ln" d="M144.37940809356138 99.6261646075057 Q187.6210064215034 46.900931686004554 285 49.78145749890626" marker-end="url(#ar)"/>
+  </svg></div>
+  <figcaption>成功するか、上限に達するまで回る</figcaption>
+</figure>
+<!-- /d:cycle-04 -->
+<h3>5点の循環</h3>
+<p>使う場面：5つの段がまわる</p>
+<code>cycle-04</code>
+</article>
+</div>
+</section>
+<section data-type="並べる">
+<h2>並べる</h2>
+<div class="grid">
+<article class="card">
+<!-- d:card-01 -->
+<figure class="dg" id="card-01" data-type="並べる" data-shape="3枚のカード" data-use="同じ重さの理由や問題" data-keywords="カード,理由,3つ">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="遅くなる3つの理由">
+<rect class="b" x="40" y="36" width="197.33333333333334" height="248" rx="12"/><circle class="b2" cx="138.66666666666669" cy="108" r="40"/><text class="xl" x="138.66666666666669" y="121" text-anchor="middle">1</text><text class="t" x="138.66666666666669" y="196" text-anchor="middle">読み込み</text><text class="s" x="138.66666666666669" y="226" text-anchor="middle">DB を何度も読む</text><rect class="b" x="261.33333333333337" y="36" width="197.33333333333334" height="248" rx="12"/><circle class="b2" cx="360.00000000000006" cy="108" r="40"/><text class="xl" x="360.00000000000006" y="121" text-anchor="middle">2</text><text class="t" x="360.00000000000006" y="196" text-anchor="middle">計算</text><text class="s" x="360.00000000000006" y="226" text-anchor="middle">全件を並べ替える</text><rect class="b" x="482.6666666666667" y="36" width="197.33333333333334" height="248" rx="12"/><circle class="b2" cx="581.3333333333334" cy="108" r="40"/><text class="xl" x="581.3333333333334" y="121" text-anchor="middle">3</text><text class="t" x="581.3333333333334" y="196" text-anchor="middle">待ち</text><text class="s" x="581.3333333333334" y="226" text-anchor="middle">外部の応答を待つ</text>
+  </svg></div>
+  <figcaption>読み込み・計算・待ち、のどこかで詰まる</figcaption>
+</figure>
+<!-- /d:card-01 -->
+<h3>3枚のカード</h3>
+<p>使う場面：同じ重さの理由や問題</p>
+<code>card-01</code>
+</article>
+<article class="card">
+<!-- d:card-03 -->
+<figure class="dg" id="card-03" data-type="並べる" data-shape="4枚のカード（1枚が要）" data-use="いくつかの中で1つを勧める" data-keywords="カード,おすすめ,選ぶ">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="処理を動かす4つのきっかけ">
+<rect class="ba" x="40" y="36" width="142" height="248" rx="12"/><circle class="b2" cx="111" cy="108" r="40"/><text class="xl" x="111" y="121" text-anchor="middle">1</text><text class="t ta" x="111" y="196" text-anchor="middle">時刻</text><text class="s" x="111" y="226" text-anchor="middle">cron</text><rect class="b" x="206" y="36" width="142" height="248" rx="12"/><circle class="b2" cx="277" cy="108" r="40"/><text class="xl" x="277" y="121" text-anchor="middle">2</text><text class="t" x="277" y="196" text-anchor="middle">ファイル</text><text class="s" x="277" y="226" text-anchor="middle">置かれたら</text><rect class="b" x="372" y="36" width="142" height="248" rx="12"/><circle class="b2" cx="443" cy="108" r="40"/><text class="xl" x="443" y="121" text-anchor="middle">3</text><text class="t" x="443" y="196" text-anchor="middle">イベント</text><text class="s" x="443" y="226" text-anchor="middle">外から呼ばれたら</text><rect class="b" x="538" y="36" width="142" height="248" rx="12"/><circle class="b2" cx="609" cy="108" r="40"/><text class="xl" x="609" y="121" text-anchor="middle">4</text><text class="t" x="609" y="196" text-anchor="middle">手で</text><text class="s" x="609" y="226" text-anchor="middle">ボタン</text>
+  </svg></div>
+  <figcaption>まず時刻で動かす形から始める</figcaption>
+</figure>
+<!-- /d:card-03 -->
+<h3>4枚のカード（1枚が要）</h3>
+<p>使う場面：いくつかの中で1つを勧める</p>
+<code>card-03</code>
+</article>
+<article class="card">
+<!-- d:card-04 -->
+<figure class="dg" id="card-04" data-type="並べる" data-shape="2×2 の面" data-use="4つの場合を並べる" data-keywords="2x2,4つ,分類">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="4つの環境">
+<rect class="b" x="40" y="24" width="310" height="124" rx="10"/><text class="t" x="195" y="83" text-anchor="middle">手元</text><text class="s" x="195" y="106" text-anchor="middle">開発する</text><rect class="b" x="370" y="24" width="310" height="124" rx="10"/><text class="t" x="525" y="83" text-anchor="middle">テスト</text><text class="s" x="525" y="106" text-anchor="middle">自動で確かめる</text><rect class="ba" x="40" y="164" width="310" height="124" rx="10"/><text class="t ta" x="195" y="223" text-anchor="middle">検証</text><text class="s" x="195" y="246" text-anchor="middle">本番と同じ設定</text><rect class="b" x="370" y="164" width="310" height="124" rx="10"/><text class="t" x="525" y="223" text-anchor="middle">本番</text><text class="s" x="525" y="246" text-anchor="middle">お客さまが使う</text>
+  </svg></div>
+  <figcaption>本番と同じ設定なのは、検証環境だけ</figcaption>
+</figure>
+<!-- /d:card-04 -->
+<h3>2×2 の面</h3>
+<p>使う場面：4つの場合を並べる</p>
+<code>card-04</code>
+</article>
+<article class="card">
+<!-- d:card-05 -->
+<figure class="dg" id="card-05" data-type="並べる" data-shape="象限" data-use="2つの軸で位置づける" data-keywords="象限,マトリクス,優先度">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="仕事の優先度">
+<rect class="ba" x="394" y="34" width="286" height="117" rx="8"/><path class="ln" d="M90 286 H690" marker-end="url(#ar)"/><path class="ln" d="M90 286 V24" marker-end="url(#ar)"/><path class="ln thin dash" d="M390 30 V280"/><path class="ln thin dash" d="M96 155 H684"/><text class="s" x="684" y="308" text-anchor="end">急ぐ</text><text class="s" x="96" y="308" text-anchor="start">急がない</text><text class="s" x="80" y="36" text-anchor="end">大きい</text><text class="s" x="80" y="282" text-anchor="end">小さい</text><circle class="badge-a" cx="460.56" cy="67.5" r="8"/><text class="t ta" x="474.56" y="73.5" text-anchor="start">障害の対応</text><circle class="badge" cx="243" cy="80" r="8"/><text class="t" x="257" y="86" text-anchor="start">設計の見直し</text><circle class="badge" cx="537" cy="205" r="8"/><text class="t" x="551" y="211" text-anchor="start">問い合わせ</text><circle class="badge" cx="213.60000000000002" cy="217.5" r="8"/><text class="t" x="227.60000000000002" y="223.5" text-anchor="start">整理</text>
+  </svg></div>
+  <figcaption>右上から手を付ける</figcaption>
+</figure>
+<!-- /d:card-05 -->
+<h3>象限</h3>
+<p>使う場面：2つの軸で位置づける</p>
+<code>card-05</code>
+</article>
+<article class="card">
+<!-- d:card-06 -->
+<figure class="dg" id="card-06" data-type="並べる" data-shape="ベン図" data-use="2つの重なり" data-keywords="ベン図,重なり,共通">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="人とテストの得意">
+<circle class="vc" cx="275" cy="160" r="125"/><circle class="vc" cx="445" cy="160" r="125"/><text class="t" x="215" y="166" text-anchor="middle">人の確認</text><text class="t" x="505" y="166" text-anchor="middle">自動テスト</text><text class="t ta" x="360" y="166" text-anchor="middle">任せる</text>
+  </svg></div>
+  <figcaption>重なるところは、テストに任せる</figcaption>
+</figure>
+<!-- /d:card-06 -->
+<h3>ベン図</h3>
+<p>使う場面：2つの重なり</p>
+<code>card-06</code>
+</article>
+</div>
+</section>
+<section data-type="画面の見本">
+<h2>画面の見本</h2>
+<div class="grid">
+<article class="card">
+<!-- d:mock-01 -->
+<figure class="dg" id="mock-01" data-type="画面の見本" data-shape="ファイルの先頭に注釈" data-use="設定ファイルのどこが効くか" data-keywords="ファイル,frontmatter,注釈">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="設定ファイルの先頭">
+<rect class="b" x="40" y="30" width="330" height="260" rx="10"/><path class="b2" d="M40 40 a10 10 0 0 1 10 -10 h310 a10 10 0 0 1 10 10 v20 h-330 z"/><text class="s mono" x="56" y="51" text-anchor="start">.env.example</text><rect class="ba" x="50" y="72" width="310" height="68" rx="8"/><text class="t mono" x="60" y="96" text-anchor="start" style="font-size:16px">APP_ENV=staging</text><text class="t mono" x="60" y="128" text-anchor="start" style="font-size:16px">DB_HOST=db.internal</text><text class="t mono" x="60" y="160" text-anchor="start" style="font-size:16px">LOG_LEVEL=info</text><text class="t mono" x="60" y="192" text-anchor="start" style="font-size:16px">MAIL_FROM=no-reply@example.com</text><text class="t mono" x="60" y="224" text-anchor="start" style="font-size:16px"></text><text class="t mono" x="60" y="256" text-anchor="start" style="font-size:16px"># ほかは既定値でよい</text><path class="ln la dash" d="M366 106 H470" marker-end="url(#ara)"/><rect class="ba" x="480" y="80" width="200" height="52" rx="10"/><text class="t ta" x="580" y="112" text-anchor="middle">環境を決める</text><path class="ln dash" d="M380 250 H470" marker-end="url(#ar)"/><text class="s" x="480" y="255" text-anchor="start">ほかは既定値</text>
+  </svg></div>
+  <figcaption>先頭の2行で、動く環境が決まる</figcaption>
+</figure>
+<!-- /d:mock-01 -->
+<h3>ファイルの先頭に注釈</h3>
+<p>使う場面：設定ファイルのどこが効くか</p>
+<code>mock-01</code>
+</article>
+<article class="card">
+<!-- d:mock-02 -->
+<figure class="dg" id="mock-02" data-type="画面の見本" data-shape="コードの1行に注釈" data-use="コードのどの行が要か" data-keywords="コード,注釈,1行">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="設定の要の1行">
+<rect class="b" x="40" y="30" width="400" height="260" rx="10"/><path class="b2" d="M40 40 a10 10 0 0 1 10 -10 h380 a10 10 0 0 1 10 10 v20 h-400 z"/><text class="s mono" x="56" y="51" text-anchor="start">cron.yaml</text><path class="ln thin" d="M78 60 V290"/><text class="s mono" x="66" y="88" text-anchor="end">1</text><text class="s mono" x="90" y="88" text-anchor="start" style="font-size:14.5px">jobs:</text><text class="s mono" x="66" y="115" text-anchor="end">2</text><text class="s mono" x="90" y="115" text-anchor="start" style="font-size:14.5px">  nightly:</text><rect class="ba" x="80" y="123" width="350" height="26" rx="4"/><text class="s mono" x="66" y="142" text-anchor="end">3</text><text class="s mono" x="90" y="142" text-anchor="start" style="font-size:14.5px">    schedule: "0 2 * * *"</text><text class="s mono" x="66" y="169" text-anchor="end">4</text><text class="s mono" x="90" y="169" text-anchor="start" style="font-size:14.5px">    run: summarize</text><text class="s mono" x="66" y="196" text-anchor="end">5</text><text class="s mono" x="90" y="196" text-anchor="start" style="font-size:14.5px">    out: notes/daily/</text><text class="s mono" x="66" y="223" text-anchor="end">6</text><text class="s mono" x="90" y="223" text-anchor="start" style="font-size:14.5px">  weekly:</text><text class="s mono" x="66" y="250" text-anchor="end">7</text><text class="s mono" x="90" y="250" text-anchor="start" style="font-size:14.5px">    schedule: "0 9 * * 1"</text><path class="ln la dash" d="M436 136 H500" marker-end="url(#ara)"/><rect class="ba" x="510" y="108" width="180" height="56" rx="10"/><text class="t ta" x="600" y="142" text-anchor="middle">毎晩2時に起動</text>
+  </svg></div>
+  <figcaption>この1行で、夜の処理が動く</figcaption>
+</figure>
+<!-- /d:mock-02 -->
+<h3>コードの1行に注釈</h3>
+<p>使う場面：コードのどの行が要か</p>
+<code>mock-02</code>
+</article>
+<article class="card">
+<!-- d:mock-05 -->
+<figure class="dg" id="mock-05" data-type="画面の見本" data-shape="アプリ画面に注釈" data-use="画面のどこを見ればよいか" data-keywords="画面,UI,注釈">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="管理画面の見る場所">
+<rect class="b" x="40" y="30" width="640" height="260" rx="10"/><path class="b2" d="M40 40 a10 10 0 0 1 10 -10 h620 a10 10 0 0 1 10 10 v20 h-640 z"/><text class="s mono" x="56" y="51" text-anchor="start">管理画面</text><path class="ln thin" d="M200 60 V290"/><rect class="ba" x="48" y="66" width="146" height="32" rx="6"/><text class="s" x="62" y="88" text-anchor="start">ジョブ</text><text class="s" x="62" y="124" text-anchor="start">ユーザー</text><text class="s" x="62" y="160" text-anchor="start">注文</text><text class="s" x="62" y="196" text-anchor="start">設定</text><text class="t" x="222" y="98" text-anchor="start">失敗したジョブ</text><text class="s" x="222" y="132" text-anchor="start">・CSV の出力</text><text class="s" x="222" y="166" text-anchor="start">・メールの送信</text><text class="s" x="222" y="200" text-anchor="start">・画像の変換</text><path class="ln la dash" d="M194 88 Q208 88 208 112 V250 H512" marker-end="url(#ara)"/><rect class="ba" x="520" y="226" width="150" height="48" rx="10"/><text class="t ta" x="595" y="256" text-anchor="middle">まずここ</text>
+  </svg></div>
+  <figcaption>失敗したジョブは、左の「ジョブ」だけ見る</figcaption>
+</figure>
+<!-- /d:mock-05 -->
+<h3>アプリ画面に注釈</h3>
+<p>使う場面：画面のどこを見ればよいか</p>
+<code>mock-05</code>
+</article>
+<article class="card">
+<!-- d:mock-06 -->
+<figure class="dg" id="mock-06" data-type="画面の見本" data-shape="設定画面に注釈" data-use="どの設定を変えるか" data-keywords="設定,トグル,注釈">
+  <div class="scroll"><svg viewBox="0 0 720 320" style="min-width:720px" role="img" aria-label="変える設定は1つ">
+<rect class="b" x="60" y="30" width="420" height="260" rx="10"/><path class="b2" d="M60 40 a10 10 0 0 1 10 -10 h400 a10 10 0 0 1 10 10 v20 h-420 z"/><text class="s mono" x="76" y="51" text-anchor="start">設定</text><text class="t" x="84" y="94" text-anchor="start">通知を送る</text><rect class="ba" x="392" y="78" width="52" height="26" rx="13"/><circle class="paper" cx="431" cy="91" r="9"/><rect class="ba" x="68" y="116" width="404" height="38" rx="8"/><text class="t" x="84" y="140" text-anchor="start">失敗したら再試行</text><rect class="ba" x="392" y="124" width="52" height="26" rx="13"/><circle class="paper" cx="431" cy="137" r="9"/><text class="t" x="84" y="186" text-anchor="start">詳しいログ</text><rect class="b2" x="392" y="170" width="52" height="26" rx="13"/><circle class="paper" cx="405" cy="183" r="9"/><text class="t" x="84" y="232" text-anchor="start">外部に共有</text><rect class="b2" x="392" y="216" width="52" height="26" rx="13"/><circle class="paper" cx="405" cy="229" r="9"/><path class="ln la dash" d="M478 134 H520" marker-end="url(#ara)"/><rect class="ba" x="530" y="110" width="150" height="50" rx="10"/><text class="t ta" x="605" y="141" text-anchor="middle">これだけ入れる</text>
+  </svg></div>
+  <figcaption>「再試行」だけ入れる</figcaption>
+</figure>
+<!-- /d:mock-06 -->
+<h3>設定画面に注釈</h3>
+<p>使う場面：どの設定を変えるか</p>
+<code>mock-06</code>
+</article>
+</div>
+</section>
+<section data-type="続けて動く">
+<h2>続けて動く</h2>
+<div class="grid">
+<article class="card">
+<!-- d:move-01 -->
+<figure class="dg mv" id="move-01" data-type="続けて動く" data-shape="スマホの操作" data-use="押したあと画面がどう移るか" data-keywords="スマホ,タップ,画面遷移,通知,操作" data-ms="1600">
+<svg class="one" viewBox="0 0 360 430" role="img" aria-label="スマホで注文して、完了の画面に移り、通知が届くまで">
+<defs><clipPath id="cl-m1"><rect x="102" y="40" width="156" height="340"/></clipPath></defs>
+<rect class="dev" x="90" y="10" width="180" height="400" rx="26"/>
+<g clip-path="url(#cl-m1)">
+<rect class="paper" x="102" y="40" width="156" height="340"/>
+<text class="s" x="114" y="64">商品</text><rect class="b" x="114" y="76" width="132" height="100" rx="6"/>
+<text class="t" x="114" y="204">コーヒー豆 200g</text><text class="s" x="114" y="228">1,200円</text>
+<rect class="b2" x="114" y="320" width="132" height="40" rx="8"/><text class="t" x="180" y="346" text-anchor="middle">注文する</text>
+<g data-s="2" data-at=".15"><rect class="ba" x="114" y="320" width="132" height="40" rx="8"/><text class="t ta" x="180" y="346" text-anchor="middle">注文する</text></g>
+<circle class="rip" data-s="2" data-in="tap" data-at=".15" cx="180" cy="340" r="24"/>
+<g data-s="3-4" data-in="left"><rect class="paper" x="102" y="40" width="156" height="340"/><circle class="ba" cx="180" cy="150" r="28"/><g transform="translate(182 152)"><path class="ln la" d="M-9 0 l6 6 l12 -12"/></g><text class="t" x="180" y="214" text-anchor="middle">注文を受けました</text><text class="s" x="180" y="240" text-anchor="middle">お届け 12月15日</text></g>
+<g data-s="4" data-in="down" data-at=".1"><rect class="badge-a" x="108" y="48" width="144" height="56" rx="10"/><use href="#i-bell" class="ica" x="118" y="64" width="22" height="22"/><text class="n" x="148" y="72">発送しました</text><text class="s" x="148" y="94">追跡番号を見る</text></g>
+</g>
+<circle class="tip" data-s="1-2" data-path="1@0 70,80; 1@.7 0,0; 2@.5 0,0; 2@1 40,70" cx="180" cy="340" r="16"/>
+</svg>
+<figcaption><span data-s="1">1. 商品の画面を開く</span><span data-s="2">2. 「注文する」を押す</span><span data-s="3">3. 完了の画面に移る</span><span data-s="4">4. 発送されると、通知が届く</span></figcaption>
+</figure>
+<!-- /d:move-01 -->
+<h3>スマホの操作</h3>
+<p>使う場面：押したあと画面がどう移るか</p>
+<code>move-01</code>
+</article>
+<article class="card">
+<!-- d:move-02 -->
+<figure class="dg mv" id="move-02" data-type="続けて動く" data-shape="PCの操作" data-use="入力して保存したときの見え方" data-keywords="PC,クリック,入力,保存,トースト" data-ms="1700">
+<div class="scroll"><svg viewBox="0 0 640 350" style="min-width:580px" role="img" aria-label="PCで名前を入れて保存し、保存したと出るまで">
+<rect class="dev" x="20" y="14" width="600" height="320" rx="10"/><path d="M21 50 H619" class="ln thin"/>
+<circle class="dot" cx="44" cy="32" r="5"/><circle class="dot" cx="62" cy="32" r="5"/><circle class="dot" cx="80" cy="32" r="5"/>
+<rect class="b" x="110" y="22" width="300" height="20" rx="10"/><text class="s mono" x="124" y="37">example.com/settings</text>
+<text class="t" x="48" y="90">プロフィール設定</text><text class="s" x="48" y="124">表示名</text>
+<rect class="fld" x="48" y="134" width="300" height="38" rx="6"/>
+<text class="t" data-s="2-4" data-in="type" data-at=".2" x="60" y="159">山田 花子</text>
+<rect class="b2" x="48" y="196" width="96" height="38" rx="6"/><text class="t" x="96" y="221" text-anchor="middle">保存</text>
+<g data-s="3" data-at=".45"><rect class="ba" x="48" y="196" width="96" height="38" rx="6"/><text class="t ta" x="96" y="221" text-anchor="middle">保存</text></g>
+<circle class="rip" data-s="3" data-in="tap" data-at=".45" cx="100" cy="215" r="22"/>
+<g data-s="4" data-in="up"><rect class="badge-a" x="420" y="266" width="180" height="48" rx="8"/><g transform="translate(450 290)"><path class="ln la" d="M-9 0 l6 6 l12 -12"/></g><text class="t" x="472" y="296">保存しました</text></g>
+<path class="ptr" data-s="1-4" data-path="1@0 430,270; 2@0 330,152; 3@0 330,152; 3@.4 100,212" d="M0 0 L0 20 L5 15 L9 24 L12 23 L8 14 L15 14 Z"/>
+</svg></div>
+<figcaption><span data-s="1">1. 設定の画面を開く</span><span data-s="2">2. 表示名を入れる</span><span data-s="3">3. 「保存」を押す</span><span data-s="4">4. 右下に「保存しました」と出る</span></figcaption>
+</figure>
+<!-- /d:move-02 -->
+<h3>PCの操作</h3>
+<p>使う場面：入力して保存したときの見え方</p>
+<code>move-02</code>
+</article>
+<article class="card">
+<!-- d:move-03 -->
+<figure class="dg mv" id="move-03" data-type="続けて動く" data-shape="状態の移り変わり" data-use="1つのものの状態が、処理につれてどう変わるか" data-keywords="状態,ステータス,遷移,ジョブ,注文,再試行,進み具合" data-ms="1500">
+<div class="scroll"><svg viewBox="0 0 640 220" style="min-width:580px" role="img" aria-label="受付から処理中、失敗したら再試行をはさみ、完了へ状態が変わる">
+<path class="ln thin" d="M180 68 H245 M395 68 H460"/>
+<path class="ln dash" d="M300 98 V146" marker-end="url(#ar)"/><path class="ln dash" d="M340 148 V100" marker-end="url(#ar)"/>
+<rect class="b" x="30" y="40" width="150" height="56" rx="10"/><rect class="ba" data-s="1" data-at=".1" x="30" y="40" width="150" height="56" rx="10"/><text class="t" x="105" y="74" text-anchor="middle">受付</text>
+<rect class="b" x="245" y="40" width="150" height="56" rx="10"/><rect class="ba" data-s="2" data-at=".7" x="245" y="40" width="150" height="56" rx="10"/><text class="t" x="320" y="74" text-anchor="middle">処理中</text>
+<rect class="b2" x="245" y="150" width="150" height="48" rx="10"/><rect class="ba" data-s="3" data-at=".4" x="245" y="150" width="150" height="48" rx="10"/><text class="t" x="320" y="180" text-anchor="middle">待って再試行</text>
+<rect class="b" x="460" y="40" width="150" height="56" rx="10"/><rect class="ba" data-s="4" data-at=".7" x="460" y="40" width="150" height="56" rx="10"/><text class="t" x="535" y="74" text-anchor="middle">完了</text>
+<circle data-s="1-4" data-path="1@0 0,0; 2@.1 0,0; 2@.7 215,0; 3@.05 215,0; 3@.4 215,104; 3@.85 215,0; 4@.1 215,0; 4@.7 430,0" cx="105" cy="20" r="9" style="fill:var(--key)"/>
+</svg></div>
+<figcaption><span data-s="1">1. 受け付けると、まず「受付」になる</span><span data-s="2">2. 取りかかると「処理中」に変わる</span><span data-s="3">3. 失敗したら、待ってからやり直す</span><span data-s="4">4. 終わると「完了」になる</span></figcaption>
+</figure>
+<!-- /d:move-03 -->
+<h3>状態の移り変わり</h3>
+<p>使う場面：1つのものの状態が、処理につれてどう変わるか</p>
+<code>move-03</code>
+</article>
+<article class="card">
+<!-- d:move-04 -->
+<figure class="dg mv" id="move-04" data-type="続けて動く" data-shape="データの流れ" data-use="リクエストがどこを通って戻るか" data-keywords="リクエスト,レスポンス,API,DB,流れ" data-ms="1400">
+<div class="scroll"><svg viewBox="0 0 640 210" style="min-width:580px" role="img" aria-label="スマホからサーバー、DBへ問い合わせが行き、結果が戻る">
+<path class="ln thin" d="M140 110 H270 M370 110 H500"/>
+<rect class="b" x="40" y="70" width="100" height="80" rx="8"/><rect class="ba" data-s="3" data-at=".8" x="40" y="70" width="100" height="80" rx="8"/><use href="#i-smartphone" class="ic" x="72" y="92" width="36" height="36"/><text class="t" x="90" y="178" text-anchor="middle">スマホ</text><rect class="b" x="270" y="70" width="100" height="80" rx="8"/><rect class="ba" data-s="1" data-at=".75" x="270" y="70" width="100" height="80" rx="8"/><use href="#i-server" class="ic" x="302" y="92" width="36" height="36"/><text class="t" x="320" y="178" text-anchor="middle">サーバー</text><rect class="b" x="500" y="70" width="100" height="80" rx="8"/><rect class="ba" data-s="2" data-at=".75" x="500" y="70" width="100" height="80" rx="8"/><use href="#i-database" class="ic" x="532" y="92" width="36" height="36"/><text class="t" x="550" y="178" text-anchor="middle">DB</text>
+<circle data-s="1-2" data-path="1@0 0,0; 1@.75 230,0; 2@.1 230,0; 2@.75 460,0" cx="90" cy="110" r="9" style="fill:var(--key)"/>
+<circle data-s="3" data-path="3@0 460,0; 3@.4 230,0; 3@.8 0,0" cx="90" cy="110" r="9" style="fill:var(--line)"/>
+</svg></div>
+<figcaption><span data-s="1">1. スマホが注文を送る</span><span data-s="2">2. サーバーが在庫を DB に問い合わせる</span><span data-s="3">3. 結果がスマホに返る</span></figcaption>
+</figure>
+<!-- /d:move-04 -->
+<h3>データの流れ</h3>
+<p>使う場面：リクエストがどこを通って戻るか</p>
+<code>move-04</code>
+</article>
+<article class="card">
+<!-- d:move-05 -->
+<figure class="dg mv" id="move-05" data-type="続けて動く" data-shape="1画面で場面が切り替わる" data-use="具体例を場面ごとの話で見せる（場面の数は自由）" data-keywords="具体例,4コマ,ストーリー,場面,例" data-ms="2000">
+<svg class="stage" viewBox="0 0 400 250" role="img" aria-label="カードの期限切れで買えず、更新して押し直すと買えるまで">
+<g data-s="1" data-in="left" data-out="left"><use href="#i-user" class="ic" x="40" y="100" width="72" height="72"/><use href="#i-smartphone" class="ic" x="128" y="128" width="44" height="44"/><circle class="rip" data-s="1" data-in="tap" data-at=".35" cx="150" cy="150" r="20"/><rect class="b" x="190" y="50" width="180" height="44" rx="22"/><path class="b" d="M212 92 L196 112 L232 93"/><text class="t" x="280" y="78" text-anchor="middle">これを買おう</text></g>
+<g data-s="2" data-in="left" data-out="left"><use href="#i-smartphone" class="ic" x="40" y="120" width="44" height="44"/><use href="#i-server" class="ic" x="300" y="114" width="56" height="56"/><text class="t" x="328" y="200" text-anchor="middle">決済会社</text><path class="ln" d="M92 132 H290" marker-end="url(#ar)"/><circle data-s="2" data-path="2@.1 0,0; 2@.45 198,0" cx="92" cy="132" r="7" style="fill:var(--key)"/><g data-s="2" data-in="pop" data-at=".5"><path class="ln la dash" d="M290 156 H92" marker-end="url(#ara)"/><rect class="ba" x="90" y="40" width="220" height="44" rx="22"/><text class="t ta" x="200" y="68" text-anchor="middle">カードの期限切れです</text></g></g>
+<g data-s="3" data-in="left" data-out="left"><use href="#i-user" class="ic" x="40" y="100" width="72" height="72"/><text class="h ta" x="118" y="100">?</text><rect class="dev" x="180" y="30" width="130" height="200" rx="16"/><rect class="ba" x="192" y="90" width="106" height="80" rx="6"/><text class="t ta" x="245" y="124" text-anchor="middle">カードを</text><text class="t ta" x="245" y="150" text-anchor="middle">更新して</text></g>
+<g data-s="4" data-in="left" data-out="left"><use href="#i-user" class="ic" x="40" y="100" width="72" height="72"/><use href="#i-credit-card" class="ic" x="128" y="128" width="44" height="44"/><rect class="b" x="190" y="50" width="150" height="44" rx="22"/><path class="b" d="M212 92 L196 112 L232 93"/><text class="t" x="265" y="78" text-anchor="middle">買えた</text><g data-s="4" data-in="pop" data-at=".4"><circle class="ba" cx="300" cy="170" r="28"/><g transform="translate(302 172)"><path class="ln la" d="M-9 0 l6 6 l12 -12"/></g></g></g>
+</svg>
+<figcaption><span data-s="1">1. 購入ボタンを押す</span><span data-s="2">2. 決済会社が「期限切れ」と断る</span><span data-s="3">3. 画面に「カードを更新して」と出る</span><span data-s="4">4. 更新して押し直すと買える</span></figcaption>
+</figure>
+<!-- /d:move-05 -->
+<h3>1画面で場面が切り替わる</h3>
+<p>使う場面：具体例を場面ごとの話で見せる（場面の数は自由）</p>
+<code>move-05</code>
+</article>
+<article class="card">
+<!-- d:move-06 -->
+<figure class="dg mv" id="move-06" data-type="続けて動く" data-shape="冒頭の概要" data-use="ページの頭で、各章の答えを順に流す" data-keywords="概要,まとめ,冒頭,全体像,目次" data-ms="2400" data-once>
+<svg class="stage" viewBox="0 0 440 260" role="img" aria-label="スマホの画面で、このページの5つの章を順に見せる概要">
+<defs><clipPath id="cl-ov"><rect x="30" y="34" width="130" height="196"/></clipPath></defs>
+<rect class="dev" x="20" y="10" width="150" height="240" rx="20"/>
+<rect class="b" x="300" y="40" width="120" height="56" rx="8"/><use href="#i-server" class="ic" x="312" y="58" width="22" height="22"/><text class="t" x="342" y="75">API</text>
+<g clip-path="url(#cl-ov)">
+<g data-s="1" data-in="fade" data-out="left"><rect class="paper" x="30" y="34" width="130" height="196"/><text class="t" x="40" y="62">ホーム</text><rect class="b2" x="40" y="180" width="110" height="36" rx="8"/><text class="t" x="95" y="204" text-anchor="middle">注文する</text></g>
+<g data-s="2" data-in="left" data-out="left"><rect class="paper" x="30" y="34" width="130" height="196"/><text class="t" x="40" y="62">ログイン</text><rect class="fld" x="40" y="80" width="110" height="32" rx="6"/><text class="t" data-s="2" data-in="type" data-at=".05" x="48" y="102">taro</text><rect class="fld" x="40" y="122" width="110" height="32" rx="6"/><text class="t" data-s="2" data-in="type" data-at=".15" x="48" y="144">●●●●</text><rect class="b2" x="40" y="180" width="110" height="36" rx="8"/><text class="t" x="95" y="204" text-anchor="middle">ログイン</text></g>
+<g data-s="3" data-in="left" data-out="left"><rect class="paper" x="30" y="34" width="130" height="196"/><text class="t" x="40" y="62">会員登録</text><rect class="fld" x="40" y="80" width="110" height="32" rx="6"/><text class="t" x="48" y="102">taro@ex</text><rect class="b2" x="40" y="180" width="110" height="36" rx="8"/><text class="t" x="95" y="204" text-anchor="middle">登録</text></g>
+<g data-s="4" data-in="left" data-out="left"><rect class="paper" x="30" y="34" width="130" height="196"/><text class="t" x="40" y="62">支払い</text><text class="t" x="40" y="110">1,200円</text><rect class="b2" x="40" y="180" width="110" height="36" rx="8"/><text class="t" x="95" y="204" text-anchor="middle">支払う</text></g>
+<g data-s="5" data-in="left" data-out="none"><rect class="paper" x="30" y="34" width="130" height="196"/><text class="t" x="40" y="62">カート</text><text class="t" x="40" y="110">1,200円</text></g>
+<g data-s="3" data-in="down" data-at=".6"><rect class="ba" x="34" y="120" width="122" height="36" rx="8"/><text class="t ta" x="95" y="144" text-anchor="middle">登録済みです</text></g>
+<g data-s="5" data-in="pop" data-at=".5"><rect class="paper" x="36" y="90" width="118" height="28"/><text class="t ta" x="40" y="110">1,320円</text></g>
+<use href="#i-key-round" class="ica" data-s="2-5" data-in="pop" data-at=".85" x="134" y="44" width="20" height="20"/>
+</g>
+<circle class="rip" data-s="1" data-in="tap" data-at=".15" cx="95" cy="198" r="22"/><circle class="rip" data-s="2" data-in="tap" data-at=".3" cx="95" cy="198" r="22"/><circle class="rip" data-s="3" data-in="tap" data-at=".2" cx="95" cy="198" r="22"/><circle class="rip" data-s="4" data-in="tap" data-at=".1" cx="95" cy="198" r="22"/>
+<use href="#i-mail" class="ica" data-s="1" data-path="1@.2 0,0; 1@.55 134,-52" x="136" y="106" width="28" height="28"/>
+<use href="#i-mail" class="ica" data-s="2" data-path="2@.35 0,0; 2@.6 134,-52" x="136" y="106" width="28" height="28"/>
+<use href="#i-key-round" class="ica" data-s="2" data-at=".6" data-path="2@.6 134,-52; 2@.85 0,0" x="136" y="106" width="28" height="28"/>
+<use href="#i-mail" class="ica" data-s="3" data-path="3@.25 0,0; 3@.5 134,-52" x="136" y="106" width="28" height="28"/>
+<use href="#i-mail" class="ica" data-s="4" data-path="4@.15 0,0; 4@.3 134,-52" x="136" y="106" width="28" height="28"/>
+<rect class="ba" data-s="1" data-in="fade" data-at=".55" x="300" y="40" width="120" height="56" rx="8"/><use href="#i-server" class="ica" data-s="1" data-at=".55" x="312" y="58" width="22" height="22"/><text class="t ta" data-s="1" data-at=".55" x="342" y="75">API</text>
+<g data-s="4" data-in="up" data-at=".3"><rect class="b" x="330" y="160" width="90" height="44" rx="8"/><use href="#i-credit-card" class="ic" x="340" y="171" width="22" height="22"/><text class="t" x="368" y="188">決済</text></g>
+<circle data-s="4" data-path="4@.35 0,0; 4@.45 0,64; 4@.55 0,0; 4@.65 0,64; 4@.75 0,0; 4@.85 0,64" cx="375" cy="96" r="7" style="fill:var(--key)"/>
+<text class="t ta" data-s="4" data-in="pop" data-at=".45" x="250" y="150">1回目</text><text class="t ta" data-s="4" data-in="pop" data-at=".65" x="250" y="176">2回目</text><text class="t ta" data-s="4" data-in="pop" data-at=".85" x="250" y="202">3回目</text>
+<circle class="rip" data-s="5" data-in="tap" data-at=".15" cx="360" cy="68" r="34"/>
+<text class="t ta mono" data-s="5" data-in="pop" data-at=".15" x="360" y="122" text-anchor="middle">price.ts</text>
+<g data-s="5" data-in="up" data-at=".6"><rect class="b" x="250" y="150" width="84" height="56" rx="8"/><text class="t" x="260" y="172">請求書</text><text class="t ta" x="260" y="196">1,320円</text></g>
+<g data-s="5" data-in="up" data-at=".75"><rect class="b" x="342" y="150" width="84" height="56" rx="8"/><text class="t" x="352" y="172">メール</text><text class="t ta" x="352" y="196">1,320円</text></g>
+</svg>
+<figcaption><span data-s="1">1. 操作は、すべて API を通る</span><span data-s="2">2. ログインでトークンをもらい、以後はそれを付けて送る</span><span data-s="3">3. 登録済みなら、API が止めて画面に知らせる</span><span data-s="4">4. 決済が遅いときは、3回までやり直す</span><span data-s="5">5. 料金の計算を変えると、カートも請求書もメールも変わる</span></figcaption>
+</figure>
+<!-- /d:move-06 -->
+<h3>冒頭の概要</h3>
+<p>使う場面：ページの頭で、各章の答えを順に流す</p>
+<code>move-06</code>
+</article>
+</div>
+</section>
+</main>
+<!-- diagram:js start -->
+<script>
+document.documentElement.classList.add('js');
+</script>
+<!-- diagram:js end -->
+<!-- motion:js start -->
+<script>
+/* data-s="2" か "2-4"：その場面のあいだ出す。data-in：出方（fade・up・down・left・right・pop・type・tap）。data-at：場面の中で出し始める所（0〜1）。data-out：消え方（fade・left・none）。data-path="1@0 x,y; 2@.5 x,y"：場面@場面の中の所 で、その位置へ動かす。figure の：場面のボタンの短い言葉。data-once：くり返さずに1回だけ流し、最後の場面で止める */
+(()=>{const E='cubic-bezier(.3,.9,.3,1)',rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HID={fade:{opacity:0},up:{opacity:0,transform:'translateY(24px)'},down:{opacity:0,transform:'translateY(-24px)'},left:{opacity:0,transform:'translateX(40px)'},right:{opacity:0,transform:'translateX(-40px)'},pop:{opacity:0,transform:'scale(0)'},type:{opacity:1,clipPath:'inset(0 100% 0 0)'}};
+const OUT={fade:{opacity:0},left:{opacity:0,transform:'translateX(-40px)'},none:{}};
+document.querySelectorAll('.mv').forEach(f=>{const els=[...f.querySelectorAll('[data-s],[data-path]')];
+const n=Math.max(...els.filter(e=>e.dataset.s).map(e=>+e.dataset.s.split('-').pop())),ms=+(f.dataset.ms||1400),T=n*ms,anims=[],once='once' in f.dataset,cap=f.querySelector('figcaption'),labels=cap?[...cap.querySelectorAll('[data-s]')].map(x=>x.textContent.replace(/^\d+\.\s*/,'')):[];
+let vis=false,mode=rm?'hold':'auto',stopAt=0;
+const off=t=>Math.min(1,Math.max(0,t/T)),add=(e,kf)=>anims.push(e.animate(kf,{duration:T,iterations:once?1:Infinity,fill:'both'}));
+els.forEach(e=>{const s=e.dataset.s;
+if(s){const [a,b=a]=s.split('-').map(Number),type=e.dataset.in||'fade',t0=(a-1+(+e.dataset.at||0))*ms;
+if(type==='tap')add(e,[{offset:0,opacity:0},{offset:off(t0),opacity:0,transform:'scale(.3)',easing:'ease-out'},{offset:off(t0+1),opacity:1,transform:'scale(.3)',easing:'ease-out'},{offset:off(t0+800),opacity:0,transform:'scale(1.8)'},{offset:1,opacity:0,transform:'scale(1.8)'}]);
+else{const ex=once&&b===n&&!e.dataset.out?{}:OUT[e.dataset.out||'fade'],h={...HID[type]};if(ex.transform&&!h.transform)h.transform='none';const sh=Object.fromEntries(Object.keys(h).map(k=>[k,k==='opacity'?1:k==='transform'?'none':'inset(0 0% 0 0)'])),o={...sh,...ex},d=type==='type'?ms*.5:450,t1=Math.max(t0+d,b*ms-300);
+add(e,[{offset:0,...h},{offset:off(t0),...h,easing:type==='type'?'steps(6,end)':E},{offset:off(t0+d),...sh},{offset:off(t1),...sh},{offset:off(t1+300),...o},{offset:1,...o}])}}
+if(e.dataset.path){const p=e.dataset.path.split(';').map(q=>{const [w,xy]=q.trim().split(' '),[sc,fr=0]=w.split('@').map(Number);return {offset:off((sc-1+fr)*ms),transform:'translate('+xy.replace(',','px,')+'px)',easing:E}});add(e,[{...p[0],offset:0},...p,{...p.at(-1),offset:1}])}});
+const now=()=>{const t=anims[0]?+anims[0].currentTime||0:0;return once?Math.min(t,T-1):t%T},cur=()=>Math.min(n-1,Math.floor(now()/ms));
+const seek=t=>anims.forEach(a=>a.currentTime=t),run=()=>anims.forEach(a=>vis&&mode!=='hold'?a.play():a.pause());
+const mk=(html,label,cls)=>{const b=document.createElement('button');b.type='button';b.innerHTML=html;if(label)b.setAttribute('aria-label',label);if(cls)b.className=cls;return b};
+const nav=document.createElement('div');nav.className='mv-nav';
+const pause=mk('','','mv-arw');
+pause.onclick=()=>{if(mode==='hold'){if(once&&now()>=T-1)seek(0);mode='auto'}else mode='hold';run()};
+const steps=[...Array(n)].map((_,i)=>{const b=mk('<span>'+(i+1)+'</span>'+(labels[i]?' '+labels[i]:'')+'<i></i>',(i+1)+'場面目'+(labels[i]?'：'+labels[i]:''),'mv-step');b.onclick=()=>step(i);return b});
+const step=i=>{i=(i+n)%n;if(rm){mode='hold';seek((i+1)*ms-320)}else{mode='auto';seek(i*ms)}run()};
+nav.append(...steps,pause);
+nav.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(cur()+(e.key==='ArrowLeft'?-1:1))}});
+const box=document.createElement('div');box.className='mv-in';while(f.firstChild)box.append(f.firstChild);if(cap)f.append(cap);f.append(box);box.prepend(nav);
+const paint=()=>{const t=now(),c=cur(),stop=mode==='hold'||(once&&t>=T-1);pause.textContent=stop?'▶':'❚❚';pause.setAttribute('aria-label',stop?'再生':'一時停止');steps.forEach((b,i)=>{i===c?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current');b.lastChild.style.transform='scaleX('+(i<c?1:i===c?Math.min(1,(t-i*ms)/ms):0)+')'})};
+(function loop(){if(vis){paint()}requestAnimationFrame(loop)})();
+if(rm)seek(once?T:ms-320);
+new IntersectionObserver(([e])=>{vis=e.isIntersecting;run();paint()},{threshold:.35}).observe(f);run()})})();
+</script>
+<!-- motion:js end -->
+</body></html>

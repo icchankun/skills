@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>資料の直し方</title>
+<!--
+資料の直し方の一覧（AI 向けの使い方）
+1. ページを書いたあと、references/fix-index.md の「こう見えたら」の列とページを見比べる。
+2. 当てはまった行の「直し方」をページに当てる。この HTML でも、article の data-set（分類）・data-symptom（こう見えたら）・data-fix（直し方）で探せる。
+3. 見本の図は、直したあとの形の例。ページにそのまま写す必要はない。
+4. 動きの分類の見本は、画面に入ったときと、マウスを乗せたときに動く。動きの CSS はこのファイルの style にある。
+-->
+<style>
+:root{color-scheme:light dark;--page:#f5f7f9;--card:#ffffff;--rule:#e0e6ec;--ink:#1a1e23;--ink-2:#56606b;--line:#0068a3;--fill:#e5f0f7;--fill-2:#cfe3f0;--key:#a84800;--key-bg:#fbe6d6;--font:"Hiragino Sans","Noto Sans JP","BIZ UDPGothic",sans-serif;--mono:"SFMono-Regular",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--page:#121418;--card:#1a1d23;--rule:#2b2f37;--ink:#e6e8ec;--ink-2:#a0a6b1;--line:#56b4e9;--fill:#172a36;--fill-2:#1d3646;--key:#e69f00;--key-bg:#3a2a10}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font);line-height:1.7}
+main{max-width:1240px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:26px;margin:0 0 4px} h2{font-size:18px;margin:40px 0 4px}
+.lead,.sub{color:var(--ink-2);margin:0 0 8px;max-width:820px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:12px}
+.fc{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:12px 14px 14px}
+.fc svg{display:block;width:100%;height:auto;background:var(--page);border-radius:6px}
+.fc h3{margin:10px 0 2px;font-size:16px}
+.fc p{margin:2px 0 0;font-size:13.5px;color:var(--ink-2)}
+.fc p b{color:var(--ink)}
+.fc code{display:block;margin-top:6px;font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+table{border-collapse:collapse;width:100%;margin-top:12px;background:var(--card);font-size:14.5px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{color:var(--ink-2);font-size:13px}
+/* 見本の図 */
+.fc text{font-family:var(--font)}
+.sl{fill:var(--card);stroke:var(--rule);stroke-width:1.5}
+.tl,.grad{fill:var(--fill-2)} .tla{fill:var(--key-bg)} .tl3{fill:var(--ink-2)} .im{fill:var(--line);opacity:.3}
+.hd{fill:var(--ink)} .ac{fill:var(--key)} .acb{fill:var(--key-bg);stroke:var(--key);stroke-width:1.5}
+.bx{fill:var(--fill);stroke:var(--line);stroke-width:1.25} .bx2{fill:var(--fill-2)} .wl,.paper2{fill:var(--card)}
+.lk{fill:none;stroke:var(--line);stroke-width:2;stroke-linecap:round} .la{fill:none;stroke:var(--key);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round} .lr{fill:none;stroke:var(--rule);stroke-width:2;stroke-linecap:round}
+.ring{fill:none;stroke:var(--key);stroke-width:2} .ring0{fill:none;stroke:var(--fill-2);stroke-width:16} .ring1{fill:none;stroke:var(--key);stroke-width:16}
+.dash-b{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:5 4}
+.tt{fill:var(--ink);font-size:14px;font-weight:700} .tt2{fill:var(--ink);font-size:17px;font-weight:700}
+.ts{fill:var(--ink-2);font-size:13px} .ts2{fill:var(--ink);font-size:15px} .tsm{fill:var(--ink-2);font-size:12px;font-weight:700} .tfaint{fill:var(--ink-2);font-size:13px;opacity:.5}
+.th2{fill:var(--ink);font-size:24px;font-weight:700} .th3{fill:var(--ink);font-size:26px;font-weight:700}
+.big{fill:var(--ink);font-size:64px;font-weight:700} .big2{font-size:40px;font-weight:700} .big3{fill:var(--ink);font-size:38px;font-weight:700}
+.ta{fill:var(--key)} .tw,.tw.tt,.tw.ts,.tw.tsm,.tw.th2,.tw.big2{fill:var(--card)}
+/* 動き: 画面に入ったときと、マウスを乗せたときに動く */
+.fc g[class^=a-]{transform-box:fill-box}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:none}}
+@keyframes growx{from{transform:scaleX(0)}to{transform:none}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes zoom{from{transform:scale(.6)}to{transform:none}}
+@keyframes morph{0%{transform:scaleX(1)}50%{transform:scaleX(.6)}100%{transform:none}}
+@keyframes left{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+@keyframes right{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+@keyframes dim{to{opacity:.3}}
+@keyframes pop{0%{opacity:0;transform:translateY(8px)}60%{opacity:1;transform:translateY(-4px)}100%{transform:none}}
+@keyframes up{from{transform:translateY(72px)}to{transform:none}}
+.a-draw path,.a-draw circle{stroke-dasharray:1 1}
+.a-draw circle{stroke-dasharray:.72 1}
+.fc.play .a-in{animation:in .4s both}
+.fc.play .a-in:nth-of-type(1){animation-delay:0.00s}
+.fc.play .a-in:nth-of-type(2){animation-delay:0.08s}
+.fc.play .a-in:nth-of-type(3){animation-delay:0.16s}
+.fc.play .a-in:nth-of-type(4){animation-delay:0.24s}
+.fc.play .a-in:nth-of-type(5){animation-delay:0.32s}
+.fc.play .a-in:nth-of-type(6){animation-delay:0.40s}
+.fc.play .a-in:nth-of-type(7){animation-delay:0.48s}
+.fc.play .a-in:nth-of-type(8){animation-delay:0.56s}
+.fc.play .a-in:nth-of-type(9){animation-delay:0.64s}
+.fc.play .a-in:nth-of-type(10){animation-delay:0.72s}
+.fc.play .a-in:nth-of-type(11){animation-delay:0.80s}
+.fc.play .a-in:nth-of-type(12){animation-delay:0.88s}
+.fc.play .a-in:nth-of-type(13){animation-delay:0.96s}
+.fc.play .a-in:nth-of-type(14){animation-delay:1.04s}
+.fc.play .a-in:nth-of-type(15){animation-delay:1.12s}
+.fc.play .a-in:nth-of-type(16){animation-delay:1.20s}
+.fc.play .a-in:nth-of-type(17){animation-delay:1.28s}
+.fc.play .a-in:nth-of-type(18){animation-delay:1.36s}
+.fc.play .a-in:nth-of-type(19){animation-delay:1.44s}
+.fc.play .a-in:nth-of-type(20){animation-delay:1.52s}
+.fc.play .a-in:nth-of-type(21){animation-delay:1.60s}
+.fc.play .a-in:nth-of-type(22){animation-delay:1.68s}
+.fc.play .a-in:nth-of-type(23){animation-delay:1.76s}
+.fc.play .a-in:nth-of-type(24){animation-delay:1.84s}
+.fc.play .a-in:nth-of-type(25){animation-delay:1.92s}
+.fc.play .a-in:nth-of-type(26){animation-delay:2.00s}
+.fc.play .a-in:nth-of-type(27){animation-delay:2.08s}
+.fc.play .a-in:nth-of-type(28){animation-delay:2.16s}
+.fc.play .a-in:nth-of-type(29){animation-delay:2.24s}
+.fc.play .a-in:nth-of-type(30){animation-delay:2.32s}
+.fc.play .a-grow rect{transform-box:fill-box;transform-origin:bottom;animation:grow .6s both;animation-delay:calc(var(--i,0)*.15s)}
+.fc.play .a-grow>rect{animation-delay:.2s}
+.fc.play .a-growx rect{transform-box:fill-box;transform-origin:left;animation:growx .7s both}
+.fc.play .a-draw path,.fc.play .a-draw circle{animation:draw 1.2s both}
+.fc.play .a-zoom{transform-origin:center;animation:zoom .8s both}
+.fc.play .a-morph rect{transform-box:fill-box;transform-origin:center;animation:morph 1.4s both}
+.fc.play .a-mark rect{transform-box:fill-box;transform-origin:left;animation:growx .6s .2s both}
+.fc.play .a-left{animation:left .5s both}
+.fc.play .a-right{animation:right .5s .4s both}
+.fc.play .a-late{animation:in .4s .9s both}
+.fc.play .a-dim{animation:dim .5s .3s both}
+.fc.play .a-pop{animation:pop .5s .5s both}
+.fc.play .a-up{animation:up .8s both}
+@media (prefers-reduced-motion:reduce){.fc *{animation:none!important}}
+</style></head>
+<body><main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="th" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="var(--line)"/></marker>
+<marker id="tha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="var(--key)"/></marker>
+</defs></svg>
+<h1>資料の直し方</h1>
+<p class="lead">読みにくい資料に出る症状と、その直し方。説明のページを書いたあと、ここと見比べて直す。朱色は直したあとの要の部分を表す。</p>
+<section data-set="レイアウト">
+<h2>レイアウト</h2>
+<p class="sub">どこに何を置くかを決める</p>
+<div class="grid">
+<!-- f:fix-lay-01 -->
+<article class="fc" id="fix-lay-01" data-set="レイアウト" data-symptom="文字の多いページで要点が拾えない" data-fix="見出しと大事な言葉を左端にそろえる">
+<svg viewBox="0 0 320 180" role="img" aria-label="F型の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="36" y="28" width="200" height="10" rx="5" class="hd"/><rect x="36" y="46" width="240" height="7" rx="3.5" class="tl"/><rect x="36" y="59" width="200" height="7" rx="3.5" class="tl"/><rect x="36" y="82" width="140" height="10" rx="5" class="hd"/><rect x="36" y="100" width="230" height="7" rx="3.5" class="tl"/><rect x="36" y="113" width="180" height="7" rx="3.5" class="tl"/><rect x="36" y="126" width="120" height="7" rx="3.5" class="tl"/><path d="M30 24 V158" class="la"/></svg>
+<h3>F型</h3>
+<p><b>こう見えたら：</b>文字の多いページで要点が拾えない</p>
+<p><b>直し方：</b>見出しと大事な言葉を左端にそろえる</p>
+<code>fix-lay-01</code>
+</article>
+<!-- /f:fix-lay-01 -->
+<!-- f:fix-lay-02 -->
+<article class="fc" id="fix-lay-02" data-set="レイアウト" data-symptom="課題と解決が離れて読まれる" data-fix="左に課題、右に解決を並べる">
+<svg viewBox="0 0 320 180" role="img" aria-label="2カラムの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="34" y="44" class="tt" text-anchor="start">課題</text><rect x="34" y="58" width="110" height="7" rx="3.5" class="tl"/><rect x="34" y="71" width="96" height="7" rx="3.5" class="tl"/><rect x="34" y="84" width="104" height="7" rx="3.5" class="tl"/><rect x="34" y="97" width="80" height="7" rx="3.5" class="tl"/><text x="176" y="44" class="tt ta" text-anchor="start">解決</text><rect x="176" y="58" width="110" height="7" rx="3.5" class="tla"/><rect x="176" y="71" width="96" height="7" rx="3.5" class="tla"/><rect x="176" y="84" width="104" height="7" rx="3.5" class="tla"/><rect x="176" y="97" width="80" height="7" rx="3.5" class="tla"/><path d="M160 30 V150" class="lr"/></svg>
+<h3>2カラム</h3>
+<p><b>こう見えたら：</b>課題と解決が離れて読まれる</p>
+<p><b>直し方：</b>左に課題、右に解決を並べる</p>
+<code>fix-lay-02</code>
+</article>
+<!-- /f:fix-lay-02 -->
+<!-- f:fix-lay-03 -->
+<article class="fc" id="fix-lay-03" data-set="レイアウト" data-symptom="特徴の箇条書きがだらだら続く" data-fix="特徴を3枚のカードに分ける">
+<svg viewBox="0 0 320 180" role="img" aria-label="3カラムのカードの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="30" y="26" width="150" height="10" rx="5" class="hd"/><rect x="30" y="50" width="80" height="100" rx="6" class="bx"/><circle cx="70" cy="72" r="9" class="tl"/><rect x="42" y="92" width="56" height="7" rx="3.5" class="tl"/><rect x="42" y="105" width="46" height="7" rx="3.5" class="tl"/><rect x="42" y="118" width="52" height="7" rx="3.5" class="tl"/><rect x="120" y="50" width="80" height="100" rx="6" class="acb"/><circle cx="160" cy="72" r="9" class="ac"/><rect x="132" y="92" width="56" height="7" rx="3.5" class="tl"/><rect x="132" y="105" width="46" height="7" rx="3.5" class="tl"/><rect x="132" y="118" width="52" height="7" rx="3.5" class="tl"/><rect x="210" y="50" width="80" height="100" rx="6" class="bx"/><circle cx="250" cy="72" r="9" class="tl"/><rect x="222" y="92" width="56" height="7" rx="3.5" class="tl"/><rect x="222" y="105" width="46" height="7" rx="3.5" class="tl"/><rect x="222" y="118" width="52" height="7" rx="3.5" class="tl"/></svg>
+<h3>3カラムのカード</h3>
+<p><b>こう見えたら：</b>特徴の箇条書きがだらだら続く</p>
+<p><b>直し方：</b>特徴を3枚のカードに分ける</p>
+<code>fix-lay-03</code>
+</article>
+<!-- /f:fix-lay-03 -->
+<!-- f:fix-lay-04 -->
+<article class="fc" id="fix-lay-04" data-set="レイアウト" data-symptom="写真と説明がばらばらに置かれる" data-fix="左に図や写真、右に見出しと説明を置く">
+<svg viewBox="0 0 320 180" role="img" aria-label="左右分割の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="14" y="12" width="140" height="156" rx="6" class="tl"/><path d="M22 162 L63 82.2 L98 162 Z" class="im"/><circle cx="138" cy="26" r="6" class="im"/><rect x="172" y="40" width="110" height="10" rx="5" class="hd"/><rect x="172" y="62" width="120" height="7" rx="3.5" class="tl"/><rect x="172" y="75" width="110" height="7" rx="3.5" class="tl"/><rect x="172" y="88" width="96" height="7" rx="3.5" class="tl"/><rect x="172" y="118" width="70" height="18" rx="9" class="ac"/></svg>
+<h3>左右分割</h3>
+<p><b>こう見えたら：</b>写真と説明がばらばらに置かれる</p>
+<p><b>直し方：</b>左に図や写真、右に見出しと説明を置く</p>
+<code>fix-lay-04</code>
+</article>
+<!-- /f:fix-lay-04 -->
+<!-- f:fix-lay-05 -->
+<article class="fc" id="fix-lay-05" data-set="レイアウト" data-symptom="成果が文章に埋もれる" data-fix="成果の数字を1つ、大きく真ん中に置く">
+<svg viewBox="0 0 320 180" role="img" aria-label="大きな数字の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="110" y="34" width="100" height="7" rx="3.5" class="tl"/><text x="160" y="110" class="big ta" text-anchor="middle">3倍</text><rect x="100" y="132" width="120" height="7" rx="3.5" class="tl"/><rect x="124" y="146" width="72" height="7" rx="3.5" class="tl"/></svg>
+<h3>大きな数字</h3>
+<p><b>こう見えたら：</b>成果が文章に埋もれる</p>
+<p><b>直し方：</b>成果の数字を1つ、大きく真ん中に置く</p>
+<code>fix-lay-05</code>
+</article>
+<!-- /f:fix-lay-05 -->
+<!-- f:fix-lay-06 -->
+<article class="fc" id="fix-lay-06" data-set="レイアウト" data-symptom="手順の順番が伝わらない" data-fix="手順を矢羽根で左から右へ並べる">
+<svg viewBox="0 0 320 180" role="img" aria-label="横並びの手順の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="30" y="28" width="120" height="10" rx="5" class="hd"/><path d="M28 70 H88 L100 87 L88 104 H28 L40 87 Z" class="bx"/><text x="68" y="92" class="tt" text-anchor="middle">1</text><path d="M94 70 H154 L166 87 L154 104 H94 L106 87 Z" class="bx"/><text x="134" y="92" class="tt" text-anchor="middle">2</text><path d="M160 70 H220 L232 87 L220 104 H160 L172 87 Z" class="bx"/><text x="200" y="92" class="tt" text-anchor="middle">3</text><path d="M226 70 H286 L298 87 L286 104 H226 L238 87 Z" class="ac"/><text x="266" y="92" class="tw" text-anchor="middle">4</text><rect x="34" y="118" width="48" height="7" rx="3.5" class="tl"/><rect x="34" y="130" width="36" height="7" rx="3.5" class="tl"/><rect x="100" y="118" width="48" height="7" rx="3.5" class="tl"/><rect x="100" y="130" width="36" height="7" rx="3.5" class="tl"/><rect x="166" y="118" width="48" height="7" rx="3.5" class="tl"/><rect x="166" y="130" width="36" height="7" rx="3.5" class="tl"/><rect x="232" y="118" width="48" height="7" rx="3.5" class="tl"/><rect x="232" y="130" width="36" height="7" rx="3.5" class="tl"/></svg>
+<h3>横並びの手順</h3>
+<p><b>こう見えたら：</b>手順の順番が伝わらない</p>
+<p><b>直し方：</b>手順を矢羽根で左から右へ並べる</p>
+<code>fix-lay-06</code>
+</article>
+<!-- /f:fix-lay-06 -->
+<!-- f:fix-lay-07 -->
+<article class="fc" id="fix-lay-07" data-set="レイアウト" data-symptom="結論が最後まで出てこない" data-fix="結論を上の帯に、根拠を下に3つ置く">
+<svg viewBox="0 0 320 180" role="img" aria-label="結論ファーストの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="30" y="26" width="260" height="34" rx="6" class="ac"/><text x="44" y="48" class="tw" text-anchor="start">結論：A 社に決める</text><rect x="30" y="72" width="80" height="26" rx="5" class="bx"/><rect x="42" y="82" width="54" height="7" rx="3.5" class="tl"/><rect x="120" y="72" width="80" height="26" rx="5" class="bx"/><rect x="132" y="82" width="54" height="7" rx="3.5" class="tl"/><rect x="210" y="72" width="80" height="26" rx="5" class="bx"/><rect x="222" y="82" width="54" height="7" rx="3.5" class="tl"/><rect x="30" y="112" width="250" height="7" rx="3.5" class="tl"/><rect x="30" y="125" width="220" height="7" rx="3.5" class="tl"/><rect x="30" y="138" width="180" height="7" rx="3.5" class="tl"/></svg>
+<h3>結論ファースト</h3>
+<p><b>こう見えたら：</b>結論が最後まで出てこない</p>
+<p><b>直し方：</b>結論を上の帯に、根拠を下に3つ置く</p>
+<code>fix-lay-07</code>
+</article>
+<!-- /f:fix-lay-07 -->
+</div>
+</section>
+<section data-set="文字組み">
+<h2>文字組み</h2>
+<p class="sub">文字そのものを読みやすくする</p>
+<div class="grid">
+<!-- f:fix-type-01 -->
+<article class="fc" id="fix-type-01" data-set="文字組み" data-symptom="見出しが本文に埋もれる" data-fix="見出しを本文の2倍の大きさにする">
+<svg viewBox="0 0 320 180" role="img" aria-label="ジャンプ率の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="30" y="40" width="4" height="30" rx="2" class="ac"/><text x="44" y="64" class="th2" text-anchor="start">問い合わせを半分に</text><text x="30" y="98" class="ts" text-anchor="start">よくある質問は AI が先に答える</text><text x="30" y="118" class="ts" text-anchor="start">担当は新しい相談に集中する</text></svg>
+<h3>ジャンプ率</h3>
+<p><b>こう見えたら：</b>見出しが本文に埋もれる</p>
+<p><b>直し方：</b>見出しを本文の2倍の大きさにする（同じ大きさ → 2倍）</p>
+<code>fix-type-01</code>
+</article>
+<!-- /f:fix-type-01 -->
+<!-- f:fix-type-02 -->
+<article class="fc" id="fix-type-02" data-set="文字組み" data-symptom="文字がぎっしりで読む気がしない" data-fix="本文の行間を文字の 1.5 倍以上に広げる">
+<svg viewBox="0 0 320 180" role="img" aria-label="行間の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="34" y="56" class="ts2" text-anchor="start">過去の質問を集める</text><text x="34" y="90" class="ts2" text-anchor="start">AI に答えを作らせる</text><text x="34" y="124" class="ts2" text-anchor="start">担当が確かめて送る</text><path d="M24 62 V96" class="la"/><text x="294" y="80" class="tsm ta" text-anchor="end">1.5倍</text></svg>
+<h3>行間</h3>
+<p><b>こう見えたら：</b>文字がぎっしりで読む気がしない</p>
+<p><b>直し方：</b>本文の行間を文字の 1.5 倍以上に広げる（詰め詰め → 1.5倍）</p>
+<code>fix-type-02</code>
+</article>
+<!-- /f:fix-type-02 -->
+<!-- f:fix-type-03 -->
+<article class="fc" id="fix-type-03" data-set="文字組み" data-symptom="1行が長くて、次の行を見失う" data-fix="1行を短くし、文の切れ目で折り返す">
+<svg viewBox="0 0 320 180" role="img" aria-label="1行の長さの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="34" y="46" class="ts2" text-anchor="start">問い合わせの多くは</text><text x="34" y="68" class="ts2" text-anchor="start">同じ質問のくり返し。</text><text x="34" y="90" class="ts2" text-anchor="start">過去の回答を覚えさせ、</text><text x="34" y="112" class="ts2" text-anchor="start">担当は新しい相談へ</text><path d="M34 140 H180" class="la"/><text x="186" y="144" class="tsm ta" text-anchor="start">1行 11字</text></svg>
+<h3>1行の長さ</h3>
+<p><b>こう見えたら：</b>1行が長くて、次の行を見失う</p>
+<p><b>直し方：</b>1行を短くし、文の切れ目で折り返す</p>
+<code>fix-type-03</code>
+</article>
+<!-- /f:fix-type-03 -->
+<!-- f:fix-type-04 -->
+<article class="fc" id="fix-type-04" data-set="文字組み" data-symptom="影や縁取りで文字が汚れて見える" data-fix="影と縁取りをやめ、太さだけで強調する">
+<svg viewBox="0 0 320 180" role="img" aria-label="装飾をやめるの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="hd"/><text x="34" y="80" class="tw th2" text-anchor="start">問い合わせを半分に</text><text x="34" y="108" class="tw ts" text-anchor="start">AI の一次回答で時間を空ける</text></svg>
+<h3>装飾をやめる</h3>
+<p><b>こう見えたら：</b>影や縁取りで文字が汚れて見える</p>
+<p><b>直し方：</b>影と縁取りをやめ、太さだけで強調する（影と縁取り → 太さだけ）</p>
+<code>fix-type-04</code>
+</article>
+<!-- /f:fix-type-04 -->
+<!-- f:fix-type-05 -->
+<article class="fc" id="fix-type-05" data-set="文字組み" data-symptom="大きい見出しがすかすかに見える" data-fix="大きい見出しは字間を少し詰める">
+<svg viewBox="0 0 320 180" role="img" aria-label="字間の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="34" y="80" class="th2" text-anchor="start" letter-spacing="-1">問い合わせを半分に</text><rect x="34" y="92" width="190" height="5" rx="2" class="ac"/><text x="34" y="124" class="ts" text-anchor="start">AI の一次回答で、担当の時間を空ける</text></svg>
+<h3>字間</h3>
+<p><b>こう見えたら：</b>大きい見出しがすかすかに見える</p>
+<p><b>直し方：</b>大きい見出しは字間を少し詰める</p>
+<code>fix-type-05</code>
+</article>
+<!-- /f:fix-type-05 -->
+<!-- f:fix-type-06 -->
+<article class="fc" id="fix-type-06" data-set="文字組み" data-symptom="中央揃えの長い文が読みにくい" data-fix="3行以上の文は左揃えにする">
+<svg viewBox="0 0 320 180" role="img" aria-label="左揃えの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="30" y="36" width="5" height="90" rx="2" class="ac"/><text x="46" y="52" class="ts2" text-anchor="start">過去の質問を集める</text><text x="46" y="76" class="ts2" text-anchor="start">答えを AI に作らせる</text><text x="46" y="100" class="ts2" text-anchor="start">担当が確かめる</text><text x="46" y="124" class="ts2" text-anchor="start">自動で返信する</text></svg>
+<h3>左揃え</h3>
+<p><b>こう見えたら：</b>中央揃えの長い文が読みにくい</p>
+<p><b>直し方：</b>3行以上の文は左揃えにする（中央揃え → 左揃え）</p>
+<code>fix-type-06</code>
+</article>
+<!-- /f:fix-type-06 -->
+<!-- f:fix-type-07 -->
+<article class="fc" id="fix-type-07" data-set="文字組み" data-symptom="見出しが言葉の途中で折れる" data-fix="見出しは文節の切れ目で改行する">
+<svg viewBox="0 0 320 180" role="img" aria-label="文節で改行の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="hd"/><text x="34" y="76" class="tw th2" text-anchor="start">AI で問い合わせの</text><text x="34" y="108" class="tw th2" text-anchor="start">対応時間を半分にする</text><rect x="34" y="116" width="100" height="4" rx="2" class="ac"/></svg>
+<h3>文節で改行</h3>
+<p><b>こう見えたら：</b>見出しが言葉の途中で折れる</p>
+<p><b>直し方：</b>見出しは文節の切れ目で改行する</p>
+<code>fix-type-07</code>
+</article>
+<!-- /f:fix-type-07 -->
+<!-- f:fix-type-08 -->
+<article class="fc" id="fix-type-08" data-set="文字組み" data-symptom="行の頭に「、」や「。」が来る" data-fix="行頭に句読点が来ないように折り返す">
+<svg viewBox="0 0 320 180" role="img" aria-label="禁則処理の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="34" y="76" class="tt2" text-anchor="start">質問の多くは AI が答え、</text><rect x="250" y="58" width="14" height="26" rx="3" class="acb"/><text x="34" y="108" class="tt2" text-anchor="start">担当は相談に集中する</text></svg>
+<h3>禁則処理</h3>
+<p><b>こう見えたら：</b>行の頭に「、」や「。」が来る</p>
+<p><b>直し方：</b>行頭に句読点が来ないように折り返す</p>
+<code>fix-type-08</code>
+</article>
+<!-- /f:fix-type-08 -->
+<!-- f:fix-type-09 -->
+<article class="fc" id="fix-type-09" data-set="文字組み" data-symptom="まとまりの境目が分からない" data-fix="まとまりの間を空け、線で区切る">
+<svg viewBox="0 0 320 180" role="img" aria-label="余白で区切るの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="30" y="38" class="tsm ta" text-anchor="start">課題</text><text x="30" y="56" class="ts2" text-anchor="start">同じ質問の返信に毎日2時間</text><path d="M30 66 H290" class="la"/><text x="30" y="84" class="tsm ta" text-anchor="start">やること</text><text x="30" y="102" class="ts2" text-anchor="start">よくある質問は AI が先に答える</text><path d="M30 112 H290" class="la"/><text x="30" y="130" class="tsm ta" text-anchor="start">効果</text><text x="30" y="148" class="ts2" text-anchor="start">担当は新しい相談に集中</text></svg>
+<h3>余白で区切る</h3>
+<p><b>こう見えたら：</b>まとまりの境目が分からない</p>
+<p><b>直し方：</b>まとまりの間を空け、線で区切る</p>
+<code>fix-type-09</code>
+</article>
+<!-- /f:fix-type-09 -->
+<!-- f:fix-type-10 -->
+<article class="fc" id="fix-type-10" data-set="文字組み" data-symptom="箇条書きの親子が分からない" data-fix="2段までにし、下の段は字下げする">
+<svg viewBox="0 0 320 180" role="img" aria-label="箇条書きの階層の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><circle cx="36" cy="40" r="4.5" class="ac"/><text x="46" y="45" class="tt" text-anchor="start">問い合わせを分ける</text><circle cx="58" cy="65" r="3.5" class="tl3"/><text x="68" y="70" class="ts" text-anchor="start">よくある質問は AI へ</text><circle cx="58" cy="90" r="3.5" class="tl3"/><text x="68" y="95" class="ts" text-anchor="start">個別の相談は担当へ</text><circle cx="36" cy="115" r="4.5" class="ac"/><text x="46" y="120" class="tt" text-anchor="start">返信を下書きする</text><circle cx="58" cy="140" r="3.5" class="tl3"/><text x="68" y="145" class="ts" text-anchor="start">担当が確かめて送る</text><path d="M44 56 V102" class="lr"/></svg>
+<h3>箇条書きの階層</h3>
+<p><b>こう見えたら：</b>箇条書きの親子が分からない</p>
+<p><b>直し方：</b>2段までにし、下の段は字下げする</p>
+<code>fix-type-10</code>
+</article>
+<!-- /f:fix-type-10 -->
+<!-- f:fix-type-11 -->
+<article class="fc" id="fix-type-11" data-set="文字組み" data-symptom="薄い文字が読めない" data-fix="文字と背景のコントラスト比を 4.5:1 以上にする">
+<svg viewBox="0 0 320 180" role="img" aria-label="文字のコントラストの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="34" y="82" class="tt2" text-anchor="start">質問の半分は AI が答える</text><text x="34" y="110" class="ts2" text-anchor="start">担当は新しい相談に集中できる</text><text x="34" y="140" class="tsm ta" text-anchor="start">コントラスト比 14.7:1</text></svg>
+<h3>文字のコントラスト</h3>
+<p><b>こう見えたら：</b>薄い文字が読めない</p>
+<p><b>直し方：</b>文字と背景のコントラスト比を 4.5:1 以上にする（薄い灰色 → 濃い文字）</p>
+<code>fix-type-11</code>
+</article>
+<!-- /f:fix-type-11 -->
+<!-- f:fix-type-12 -->
+<article class="fc" id="fix-type-12" data-set="文字組み" data-symptom="書体が混ざって落ち着かない" data-fix="書体は1つにし、太さで差をつける">
+<svg viewBox="0 0 320 180" role="img" aria-label="書体をそろえるの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="ac"/><text x="34" y="72" class="tw th2" text-anchor="start">問い合わせを半分に</text><text x="34" y="98" class="tw ts" text-anchor="start">AI の一次回答で時間を空ける</text><text x="34" y="132" class="tw tt" text-anchor="start">Step 1 → Step 2 → Step 3</text></svg>
+<h3>書体をそろえる</h3>
+<p><b>こう見えたら：</b>書体が混ざって落ち着かない</p>
+<p><b>直し方：</b>書体は1つにし、太さで差をつける（3書体 → 1書体）</p>
+<code>fix-type-12</code>
+</article>
+<!-- /f:fix-type-12 -->
+</div>
+</section>
+<section data-set="表">
+<h2>表</h2>
+<p class="sub">数字の表を一目で読めるようにする</p>
+<div class="grid">
+<!-- f:fix-table-01 -->
+<article class="fc" id="fix-table-01" data-set="表" data-symptom="罫線だらけで、数字が頭に入らない" data-fix="縦の線を消し、横の線だけにする">
+<svg viewBox="0 0 320 180" role="img" aria-label="罫線を減らすの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">地域別の売上</text><text x="34" y="55" class="th" text-anchor="start">地域</text><text x="122" y="55" class="th" text-anchor="start">売上</text><text x="210" y="55" class="th" text-anchor="start">前年比</text><text x="34" y="75" class="ts" text-anchor="start">東京</text><text x="198" y="75" class="ts" text-anchor="end">1,250</text><text x="286" y="75" class="ts" text-anchor="end">108%</text><path d="M28 61 H292" class="lr"/><text x="34" y="95" class="ts" text-anchor="start">大阪</text><text x="198" y="95" class="ts" text-anchor="end">980</text><text x="286" y="95" class="ts" text-anchor="end">140%</text><path d="M28 81 H292" class="lr"/><text x="34" y="115" class="ts" text-anchor="start">名古屋</text><text x="198" y="115" class="ts" text-anchor="end">640</text><text x="286" y="115" class="ts" text-anchor="end">96%</text><path d="M28 101 H292" class="lr"/><text x="34" y="135" class="ts" text-anchor="start">福岡</text><text x="198" y="135" class="ts" text-anchor="end">410</text><text x="286" y="135" class="ts" text-anchor="end">112%</text><path d="M28 121 H292" class="lr"/><path d="M28 61 H292" class="lk"/></svg>
+<h3>罫線を減らす</h3>
+<p><b>こう見えたら：</b>罫線だらけで、数字が頭に入らない</p>
+<p><b>直し方：</b>縦の線を消し、横の線だけにする（罫線ぜんぶ → 横線だけ）</p>
+<code>fix-table-01</code>
+</article>
+<!-- /f:fix-table-01 -->
+<!-- f:fix-table-02 -->
+<article class="fc" id="fix-table-02" data-set="表" data-symptom="桁がそろわず、大小が比べられない" data-fix="数字の列は右揃えにする">
+<svg viewBox="0 0 320 180" role="img" aria-label="数字は右揃えの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">月別の売上（千円）</text><text x="34" y="55" class="th" text-anchor="start">月</text><text x="122" y="55" class="th" text-anchor="start">売上</text><text x="210" y="55" class="th" text-anchor="start">前年比</text><text x="34" y="75" class="ts" text-anchor="start">4月</text><text x="198" y="75" class="ts" text-anchor="end">12,480</text><text x="286" y="75" class="ts" text-anchor="end">108%</text><path d="M28 61 H292" class="lr"/><text x="34" y="95" class="ts" text-anchor="start">5月</text><text x="198" y="95" class="ts" text-anchor="end">9,860</text><text x="286" y="95" class="ts" text-anchor="end">96%</text><path d="M28 81 H292" class="lr"/><text x="34" y="115" class="ts" text-anchor="start">6月</text><text x="198" y="115" class="ts" text-anchor="end">640</text><text x="286" y="115" class="ts" text-anchor="end">112%</text><path d="M28 101 H292" class="lr"/><text x="34" y="135" class="ts" text-anchor="start">7月</text><text x="198" y="135" class="ts" text-anchor="end">1,105</text><text x="286" y="135" class="ts" text-anchor="end">140%</text><path d="M28 121 H292" class="lr"/><path d="M28 61 H292" class="lk"/><path d="M226 40 V140" class="la" stroke-dasharray="4 4"/></svg>
+<h3>数字は右揃え</h3>
+<p><b>こう見えたら：</b>桁がそろわず、大小が比べられない</p>
+<p><b>直し方：</b>数字の列は右揃えにする（ばらばら → 右揃え）</p>
+<code>fix-table-02</code>
+</article>
+<!-- /f:fix-table-02 -->
+<!-- f:fix-table-03 -->
+<article class="fc" id="fix-table-03" data-set="表" data-symptom="どの行が大事か分からない" data-fix="伝えたい行だけに色を付ける">
+<svg viewBox="0 0 320 180" role="img" aria-label="色は1行だけの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">店ごとの客数</text><text x="34" y="55" class="th" text-anchor="start">店</text><text x="122" y="55" class="th" text-anchor="start">客数</text><text x="210" y="55" class="th" text-anchor="start">前月比</text><text x="34" y="75" class="ts" text-anchor="start">渋谷</text><text x="198" y="75" class="ts" text-anchor="end">1,240</text><text x="286" y="75" class="ts" text-anchor="end">98%</text><path d="M28 61 H292" class="lr"/><rect x="28" y="82" width="264" height="18" rx="3" class="acb"/><text x="34" y="95" class="tt" text-anchor="start">新宿</text><text x="198" y="95" class="tt" text-anchor="end">1,580</text><text x="286" y="95" class="tt" text-anchor="end">132%</text><path d="M28 81 H292" class="lr"/><text x="34" y="115" class="ts" text-anchor="start">池袋</text><text x="198" y="115" class="ts" text-anchor="end">860</text><text x="286" y="115" class="ts" text-anchor="end">101%</text><path d="M28 101 H292" class="lr"/><text x="34" y="135" class="ts" text-anchor="start">横浜</text><text x="198" y="135" class="ts" text-anchor="end">720</text><text x="286" y="135" class="ts" text-anchor="end">95%</text><path d="M28 121 H292" class="lr"/><path d="M28 61 H292" class="lk"/></svg>
+<h3>色は1行だけ</h3>
+<p><b>こう見えたら：</b>どの行が大事か分からない</p>
+<p><b>直し方：</b>伝えたい行だけに色を付ける（色が4つ → 1つ）</p>
+<code>fix-table-03</code>
+</article>
+<!-- /f:fix-table-03 -->
+<!-- f:fix-table-04 -->
+<article class="fc" id="fix-table-04" data-set="表" data-symptom="合計が明細に紛れる" data-fix="合計の行は太字にし、上に線を引く">
+<svg viewBox="0 0 320 180" role="img" aria-label="合計行を太くの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">費用の内訳（万円）</text><text x="34" y="55" class="th" text-anchor="start">項目</text><text x="122" y="55" class="th" text-anchor="start">今年</text><text x="210" y="55" class="th" text-anchor="start">去年</text><text x="34" y="75" class="ts" text-anchor="start">広告</text><text x="198" y="75" class="ts" text-anchor="end">320</text><text x="286" y="75" class="ts" text-anchor="end">280</text><path d="M28 61 H292" class="lr"/><text x="34" y="95" class="ts" text-anchor="start">人件費</text><text x="198" y="95" class="ts" text-anchor="end">540</text><text x="286" y="95" class="ts" text-anchor="end">510</text><path d="M28 81 H292" class="lr"/><text x="34" y="115" class="ts" text-anchor="start">外注</text><text x="198" y="115" class="ts" text-anchor="end">140</text><text x="286" y="115" class="ts" text-anchor="end">190</text><path d="M28 101 H292" class="lr"/><text x="34" y="135" class="tt" text-anchor="start">合計</text><text x="198" y="135" class="tt" text-anchor="end">1,000</text><text x="286" y="135" class="tt" text-anchor="end">980</text><path d="M28 121 H292" class="lk"/><path d="M28 61 H292" class="lk"/></svg>
+<h3>合計行を太く</h3>
+<p><b>こう見えたら：</b>合計が明細に紛れる</p>
+<p><b>直し方：</b>合計の行は太字にし、上に線を引く</p>
+<code>fix-table-04</code>
+</article>
+<!-- /f:fix-table-04 -->
+<!-- f:fix-table-05 -->
+<article class="fc" id="fix-table-05" data-set="表" data-symptom="列が多くて、どこを読むか分からない" data-fix="伝えたい列だけに絞る">
+<svg viewBox="0 0 320 180" role="img" aria-label="列を減らすの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">地域別の売上</text><text x="34" y="55" class="th" text-anchor="start">地域</text><text x="122" y="55" class="th" text-anchor="start">売上</text><text x="210" y="55" class="th" text-anchor="start">前年比</text><text x="34" y="75" class="ts" text-anchor="start">東京</text><text x="198" y="75" class="ts" text-anchor="end">1,250</text><text x="286" y="75" class="ts" text-anchor="end">108%</text><path d="M28 61 H292" class="lr"/><text x="34" y="95" class="ts" text-anchor="start">大阪</text><text x="198" y="95" class="ts" text-anchor="end">980</text><text x="286" y="95" class="ts" text-anchor="end">140%</text><path d="M28 81 H292" class="lr"/><text x="34" y="115" class="ts" text-anchor="start">名古屋</text><text x="198" y="115" class="ts" text-anchor="end">640</text><text x="286" y="115" class="ts" text-anchor="end">96%</text><path d="M28 101 H292" class="lr"/><text x="34" y="135" class="ts" text-anchor="start">福岡</text><text x="198" y="135" class="ts" text-anchor="end">410</text><text x="286" y="135" class="ts" text-anchor="end">112%</text><path d="M28 121 H292" class="lr"/><path d="M28 61 H292" class="lk"/></svg>
+<h3>列を減らす</h3>
+<p><b>こう見えたら：</b>列が多くて、どこを読むか分からない</p>
+<p><b>直し方：</b>伝えたい列だけに絞る（6列 → 3列）</p>
+<code>fix-table-05</code>
+</article>
+<!-- /f:fix-table-05 -->
+<!-- f:fix-table-06 -->
+<article class="fc" id="fix-table-06" data-set="表" data-symptom="対応の有無を文字で読ませている" data-fix="有無は ○ × などの記号で示す">
+<svg viewBox="0 0 320 180" role="img" aria-label="○×表の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">プランの比較</text><text x="34" y="55" class="th" text-anchor="start">機能</text><text x="124" y="55" class="th" text-anchor="start">無料</text><text x="182" y="55" class="th" text-anchor="start">標準</text><text x="240" y="55" class="th" text-anchor="start">有料</text><text x="34" y="75" class="ts" text-anchor="start">共有</text><text x="124" y="75" class="ts" text-anchor="start">○</text><text x="182" y="75" class="ts" text-anchor="start">○</text><text x="240" y="75" class="ts" text-anchor="start">○</text><path d="M28 61 H292" class="lr"/><text x="34" y="95" class="ts" text-anchor="start">分析</text><text x="124" y="95" class="ts" text-anchor="start">×</text><text x="182" y="95" class="ts" text-anchor="start">△</text><text x="240" y="95" class="ts" text-anchor="start">○</text><path d="M28 81 H292" class="lr"/><text x="34" y="115" class="ts" text-anchor="start">サポート</text><text x="124" y="115" class="ts" text-anchor="start">×</text><text x="182" y="115" class="ts" text-anchor="start">×</text><text x="240" y="115" class="ts" text-anchor="start">○</text><path d="M28 101 H292" class="lr"/><text x="34" y="135" class="ts" text-anchor="start">書き出し</text><text x="124" y="135" class="ts" text-anchor="start">×</text><text x="182" y="135" class="ts" text-anchor="start">△</text><text x="240" y="135" class="ts" text-anchor="start">○</text><path d="M28 121 H292" class="lr"/><path d="M28 61 H292" class="lk"/></svg>
+<h3>○×表</h3>
+<p><b>こう見えたら：</b>対応の有無を文字で読ませている</p>
+<p><b>直し方：</b>有無は ○ × などの記号で示す（文字 → 記号）</p>
+<code>fix-table-06</code>
+</article>
+<!-- /f:fix-table-06 -->
+<!-- f:fix-table-07 -->
+<article class="fc" id="fix-table-07" data-set="表" data-symptom="数字の大きさが比べにくい" data-fix="数字の横に棒を付ける">
+<svg viewBox="0 0 320 180" role="img" aria-label="データバーの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">商品別の売上（万円）</text><text x="28" y="64" class="ts" text-anchor="start">化粧水</text><text x="150" y="64" class="tt" text-anchor="end">1,250</text><rect x="160" y="53" width="130" height="14" rx="3" class="ac"/><text x="28" y="88" class="ts" text-anchor="start">美容液</text><text x="150" y="88" class="tt" text-anchor="end">980</text><rect x="160" y="77" width="101.92" height="14" rx="3" class="bx2"/><text x="28" y="112" class="ts" text-anchor="start">乳液</text><text x="150" y="112" class="tt" text-anchor="end">640</text><rect x="160" y="101" width="66.56" height="14" rx="3" class="bx2"/><text x="28" y="136" class="ts" text-anchor="start">日焼け止め</text><text x="150" y="136" class="tt" text-anchor="end">410</text><rect x="160" y="125" width="42.64" height="14" rx="3" class="bx2"/></svg>
+<h3>データバー</h3>
+<p><b>こう見えたら：</b>数字の大きさが比べにくい</p>
+<p><b>直し方：</b>数字の横に棒を付ける（数字だけ → 棒つき）</p>
+<code>fix-table-07</code>
+</article>
+<!-- /f:fix-table-07 -->
+<!-- f:fix-table-08 -->
+<article class="fc" id="fix-table-08" data-set="表" data-symptom="同じ区分が何度もくり返される" data-fix="同じ区分は1つのセルにまとめる">
+<svg viewBox="0 0 320 180" role="img" aria-label="グループ化の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">支店の売上</text><rect x="28" y="44" width="80" height="48" rx="4" class="tl"/><text x="40" y="72" class="tt" text-anchor="start">東日本</text><rect x="28" y="98" width="80" height="48" rx="4" class="tl"/><text x="40" y="126" class="tt" text-anchor="start">西日本</text><text x="124" y="64" class="ts" text-anchor="start">東京</text><text x="288" y="64" class="ts" text-anchor="end">1,250</text><text x="124" y="89" class="ts" text-anchor="start">仙台</text><text x="288" y="89" class="ts" text-anchor="end">380</text><text x="124" y="119" class="ts" text-anchor="start">大阪</text><text x="288" y="119" class="ts" text-anchor="end">980</text><text x="124" y="144" class="ts" text-anchor="start">福岡</text><text x="288" y="144" class="ts" text-anchor="end">410</text></svg>
+<h3>グループ化</h3>
+<p><b>こう見えたら：</b>同じ区分が何度もくり返される</p>
+<p><b>直し方：</b>同じ区分は1つのセルにまとめる（くり返し → まとめる）</p>
+<code>fix-table-08</code>
+</article>
+<!-- /f:fix-table-08 -->
+<!-- f:fix-table-09 -->
+<article class="fc" id="fix-table-09" data-set="表" data-symptom="すべてのセルに単位が付いている" data-fix="単位は列の見出しに1回だけ書く">
+<svg viewBox="0 0 320 180" role="img" aria-label="単位は見出しへの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">地域別の売上と客数</text><text x="34" y="55" class="th" text-anchor="start">地域</text><text x="122" y="55" class="th" text-anchor="start">売上（万円）</text><text x="210" y="55" class="th" text-anchor="start">客数（人）</text><text x="34" y="75" class="ts" text-anchor="start">東京</text><text x="198" y="75" class="ts" text-anchor="end">1,250</text><text x="286" y="75" class="ts" text-anchor="end">4,210</text><path d="M28 61 H292" class="lr"/><text x="34" y="95" class="ts" text-anchor="start">大阪</text><text x="198" y="95" class="ts" text-anchor="end">980</text><text x="286" y="95" class="ts" text-anchor="end">3,050</text><path d="M28 81 H292" class="lr"/><text x="34" y="115" class="ts" text-anchor="start">名古屋</text><text x="198" y="115" class="ts" text-anchor="end">640</text><text x="286" y="115" class="ts" text-anchor="end">2,300</text><path d="M28 101 H292" class="lr"/><text x="34" y="135" class="ts" text-anchor="start">福岡</text><text x="198" y="135" class="ts" text-anchor="end">410</text><text x="286" y="135" class="ts" text-anchor="end">1,620</text><path d="M28 121 H292" class="lr"/><path d="M28 61 H292" class="lk"/></svg>
+<h3>単位は見出しへ</h3>
+<p><b>こう見えたら：</b>すべてのセルに単位が付いている</p>
+<p><b>直し方：</b>単位は列の見出しに1回だけ書く（8か所 → 2か所）</p>
+<code>fix-table-09</code>
+</article>
+<!-- /f:fix-table-09 -->
+<!-- f:fix-table-10 -->
+<article class="fc" id="fix-table-10" data-set="表" data-symptom="順位が読み取れない" data-fix="多い順に並べ、順位を付ける">
+<svg viewBox="0 0 320 180" role="img" aria-label="並べ替えて順位の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">担当別の成約数</text><circle cx="40" cy="58" r="10" class="ac"/><text x="40" y="62.5" class="tw tsm" text-anchor="middle">1</text><text x="60" y="63" class="ts" text-anchor="start">鈴木</text><text x="288" y="63" class="tt" text-anchor="end">31</text><circle cx="40" cy="82" r="10" class="nb"/><text x="40" y="86.5" class="tt tsm" text-anchor="middle">2</text><text x="60" y="87" class="ts" text-anchor="start">高橋</text><text x="288" y="87" class="tt" text-anchor="end">24</text><circle cx="40" cy="106" r="10" class="nb"/><text x="40" y="110.5" class="tt tsm" text-anchor="middle">3</text><text x="60" y="111" class="ts" text-anchor="start">佐藤</text><text x="288" y="111" class="tt" text-anchor="end">12</text><circle cx="40" cy="130" r="10" class="nb"/><text x="40" y="134.5" class="tt tsm" text-anchor="middle">4</text><text x="60" y="135" class="ts" text-anchor="start">田中</text><text x="288" y="135" class="tt" text-anchor="end">8</text></svg>
+<h3>並べ替えて順位</h3>
+<p><b>こう見えたら：</b>順位が読み取れない</p>
+<p><b>直し方：</b>多い順に並べ、順位を付ける（ばらばら → 多い順）</p>
+<code>fix-table-10</code>
+</article>
+<!-- /f:fix-table-10 -->
+<!-- f:fix-table-11 -->
+<article class="fc" id="fix-table-11" data-set="表" data-symptom="長い表で、読んでいる行を見失う" data-fix="1行おきに薄い色を敷く">
+<svg viewBox="0 0 320 180" role="img" aria-label="ゼブラの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">案件の一覧</text><text x="34" y="55" class="th" text-anchor="start">案件</text><text x="122" y="55" class="th" text-anchor="start">担当</text><text x="210" y="55" class="th" text-anchor="start">期限</text><text x="34" y="75" class="ts" text-anchor="start">LP 改修</text><text x="122" y="75" class="ts" text-anchor="start">佐藤</text><text x="210" y="75" class="ts" text-anchor="start">12/8</text><rect x="28" y="82" width="264" height="18" rx="2" class="tl"/><text x="34" y="95" class="ts" text-anchor="start">資料作成</text><text x="122" y="95" class="ts" text-anchor="start">鈴木</text><text x="210" y="95" class="ts" text-anchor="start">12/10</text><text x="34" y="115" class="ts" text-anchor="start">動画編集</text><text x="122" y="115" class="ts" text-anchor="start">田中</text><text x="210" y="115" class="ts" text-anchor="start">12/12</text><rect x="28" y="122" width="264" height="18" rx="2" class="tl"/><text x="34" y="135" class="ts" text-anchor="start">広告運用</text><text x="122" y="135" class="ts" text-anchor="start">高橋</text><text x="210" y="135" class="ts" text-anchor="start">12/15</text><path d="M28 61 H292" class="lk"/></svg>
+<h3>ゼブラ</h3>
+<p><b>こう見えたら：</b>長い表で、読んでいる行を見失う</p>
+<p><b>直し方：</b>1行おきに薄い色を敷く（線なし → 1行おき）</p>
+<code>fix-table-11</code>
+</article>
+<!-- /f:fix-table-11 -->
+<!-- f:fix-table-12 -->
+<article class="fc" id="fix-table-12" data-set="表" data-symptom="表を出すと、何が言いたいのかと聞かれる" data-fix="表の題を、言いたい結論の1文にする">
+<svg viewBox="0 0 320 180" role="img" aria-label="アクションタイトルの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="33" class="tt ta" text-anchor="start">大阪だけ前年比 140% に伸びた</text><text x="34" y="55" class="th" text-anchor="start">地域</text><text x="122" y="55" class="th" text-anchor="start">売上</text><text x="210" y="55" class="th" text-anchor="start">前年比</text><text x="34" y="75" class="ts" text-anchor="start">東京</text><text x="198" y="75" class="ts" text-anchor="end">1,250</text><text x="286" y="75" class="ts" text-anchor="end">108%</text><path d="M28 61 H292" class="lr"/><text x="34" y="95" class="ts" text-anchor="start">大阪</text><text x="198" y="95" class="ts" text-anchor="end">980</text><text x="286" y="95" class="ts" text-anchor="end">140%</text><path d="M28 81 H292" class="lr"/><text x="34" y="115" class="ts" text-anchor="start">名古屋</text><text x="198" y="115" class="ts" text-anchor="end">640</text><text x="286" y="115" class="ts" text-anchor="end">96%</text><path d="M28 101 H292" class="lr"/><text x="34" y="135" class="ts" text-anchor="start">福岡</text><text x="198" y="135" class="ts" text-anchor="end">410</text><text x="286" y="135" class="ts" text-anchor="end">112%</text><path d="M28 121 H292" class="lr"/><path d="M28 61 H292" class="lk"/><ellipse cx="262" cy="76" rx="26" ry="11" class="ring"/></svg>
+<h3>アクションタイトル</h3>
+<p><b>こう見えたら：</b>表を出すと、何が言いたいのかと聞かれる</p>
+<p><b>直し方：</b>表の題を、言いたい結論の1文にする</p>
+<code>fix-table-12</code>
+</article>
+<!-- /f:fix-table-12 -->
+</div>
+</section>
+<section data-set="比較">
+<h2>比較</h2>
+<p class="sub">違いを一目で伝える</p>
+<div class="grid">
+<!-- f:fix-cmp-01 -->
+<article class="fc" id="fix-cmp-01" data-set="比較" data-symptom="2つの案を上下に置いて比べにくい" data-fix="2つの案を左右に、同じ項目の順で並べる">
+<svg viewBox="0 0 320 180" role="img" aria-label="横並び比較の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="28" y="30" width="62" height="18" rx="9" class="tl"/><text x="59" y="43" class="tsm" text-anchor="middle">A プラン</text><text x="30" y="72" class="ts" text-anchor="start">料金</text><text x="150" y="72" class="tt" text-anchor="end">3万円</text><text x="30" y="98" class="ts" text-anchor="start">導入</text><text x="150" y="98" class="tt" text-anchor="end">2週間</text><text x="30" y="124" class="ts" text-anchor="start">サポート</text><text x="150" y="124" class="tt" text-anchor="end">メール</text><rect x="162" y="30" width="62" height="18" rx="9" class="acb"/><text x="193" y="43" class="tsm" text-anchor="middle">B プラン</text><text x="164" y="72" class="ts" text-anchor="start">料金</text><text x="284" y="72" class="tt" text-anchor="end">5万円</text><text x="164" y="98" class="ts" text-anchor="start">導入</text><text x="284" y="98" class="tt" text-anchor="end">3日</text><text x="164" y="124" class="ts" text-anchor="start">サポート</text><text x="284" y="124" class="tt" text-anchor="end">電話も</text></svg>
+<h3>横並び比較</h3>
+<p><b>こう見えたら：</b>2つの案を上下に置いて比べにくい</p>
+<p><b>直し方：</b>2つの案を左右に、同じ項目の順で並べる（上下 → 左右）</p>
+<code>fix-cmp-01</code>
+</article>
+<!-- /f:fix-cmp-01 -->
+<!-- f:fix-cmp-02 -->
+<article class="fc" id="fix-cmp-02" data-set="比較" data-symptom="どこが違うか探させている" data-fix="同じ所は薄くし、違う所だけに色を付ける">
+<svg viewBox="0 0 320 180" role="img" aria-label="違う所だけ色の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="30" y="40" class="tt" text-anchor="start">A プラン</text><rect x="28" y="52" width="124" height="20" rx="3" class="acb"/><text x="34" y="67" class="ts" text-anchor="start">料金</text><text x="146" y="67" class="tt" text-anchor="end">3万円</text><rect x="28" y="78" width="124" height="20" rx="3" class="acb"/><text x="34" y="93" class="ts" text-anchor="start">容量</text><text x="146" y="93" class="tt" text-anchor="end">100GB</text><rect x="28" y="104" width="124" height="20" rx="3" class="acb"/><text x="34" y="119" class="ts" text-anchor="start">人数</text><text x="146" y="119" class="tt" text-anchor="end">5人</text><rect x="28" y="130" width="124" height="20" rx="3" class="acb"/><text x="34" y="145" class="ts" text-anchor="start">解約</text><text x="146" y="145" class="tt" text-anchor="end">いつでも</text><text x="164" y="40" class="tt" text-anchor="start">B プラン</text><rect x="162" y="52" width="124" height="20" rx="3" class="acb"/><text x="168" y="67" class="ts" text-anchor="start">料金</text><text x="280" y="67" class="tt" text-anchor="end">5万円</text><rect x="162" y="78" width="124" height="20" rx="3" class="acb"/><text x="168" y="93" class="ts" text-anchor="start">容量</text><text x="280" y="93" class="tt" text-anchor="end">100GB</text><rect x="162" y="104" width="124" height="20" rx="3" class="acb"/><text x="168" y="119" class="ts" text-anchor="start">人数</text><text x="280" y="119" class="tt" text-anchor="end">20人</text><rect x="162" y="130" width="124" height="20" rx="3" class="acb"/><text x="168" y="145" class="ts" text-anchor="start">解約</text><text x="280" y="145" class="tt" text-anchor="end">いつでも</text></svg>
+<h3>違う所だけ色</h3>
+<p><b>こう見えたら：</b>どこが違うか探させている</p>
+<p><b>直し方：</b>同じ所は薄くし、違う所だけに色を付ける（全部同じ色 → 違いだけ）</p>
+<code>fix-cmp-02</code>
+</article>
+<!-- /f:fix-cmp-02 -->
+<!-- f:fix-cmp-03 -->
+<article class="fc" id="fix-cmp-03" data-set="比較" data-symptom="小さい方まで大きく見える" data-fix="2つのグラフの目盛りの上限をそろえる">
+<svg viewBox="0 0 320 180" role="img" aria-label="目盛りをそろえるの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="30" y="34" class="tsm" text-anchor="start">渋谷店</text><text x="170" y="34" class="tsm" text-anchor="start">新宿店</text><path d="M30 48 H150" class="la" stroke-dasharray="4 4"/><path d="M170 48 H290" class="la" stroke-dasharray="4 4"/><text x="150" y="44" class="tsm ta" text-anchor="end">100</text><text x="290" y="44" class="tsm ta" text-anchor="end">100</text><rect x="40" y="78" width="24" height="70" rx="3" class="bx2" style="--i:0"/><rect x="76" y="64" width="24" height="84" rx="3" class="bx2" style="--i:1"/><rect x="112" y="86" width="24" height="62" rx="3" class="bx2" style="--i:2"/><path d="M34 148 H148" class="lr"/><rect x="180" y="114" width="24" height="34" rx="3" class="ac" style="--i:0"/><rect x="216" y="108" width="24" height="40" rx="3" class="ac" style="--i:1"/><rect x="252" y="118" width="24" height="30" rx="3" class="ac" style="--i:2"/><path d="M174 148 H288" class="lr"/></svg>
+<h3>目盛りをそろえる</h3>
+<p><b>こう見えたら：</b>小さい方まで大きく見える</p>
+<p><b>直し方：</b>2つのグラフの目盛りの上限をそろえる（目盛りが別 → そろえた）</p>
+<code>fix-cmp-03</code>
+</article>
+<!-- /f:fix-cmp-03 -->
+<!-- f:fix-cmp-04 -->
+<article class="fc" id="fix-cmp-04" data-set="比較" data-symptom="前との差が分からない" data-fix="▲▼ と増減率を添える">
+<svg viewBox="0 0 320 180" role="img" aria-label="増減の矢印の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">前年との比較</text><text x="34" y="55" class="th" text-anchor="start">項目</text><text x="100" y="55" class="th" text-anchor="start">前年</text><text x="166" y="55" class="th" text-anchor="start">今年</text><text x="232" y="55" class="th" text-anchor="start"></text><text x="34" y="75" class="ts" text-anchor="start">売上</text><text x="154" y="75" class="ts" text-anchor="end">1,200</text><text x="220" y="75" class="ts" text-anchor="end">1,560</text><text x="232" y="75" class="ts" text-anchor="start"></text><path d="M28 61 H292" class="lr"/><text x="34" y="95" class="ts" text-anchor="start">費用</text><text x="154" y="95" class="ts" text-anchor="end">800</text><text x="220" y="95" class="ts" text-anchor="end">640</text><text x="232" y="95" class="ts" text-anchor="start"></text><path d="M28 81 H292" class="lr"/><text x="34" y="115" class="ts" text-anchor="start">客数</text><text x="154" y="115" class="ts" text-anchor="end">300</text><text x="220" y="115" class="ts" text-anchor="end">390</text><text x="232" y="115" class="ts" text-anchor="start"></text><path d="M28 101 H292" class="lr"/><path d="M28 61 H292" class="lk"/><rect x="232" y="63" width="56" height="16" rx="8" class="ac"/><text x="260" y="75" class="tw tsm" text-anchor="middle">▲ 30%</text><rect x="232" y="83" width="56" height="16" rx="8" class="acb"/><text x="260" y="95" class="tsm ta" text-anchor="middle">▼ 20%</text><rect x="232" y="103" width="56" height="16" rx="8" class="ac"/><text x="260" y="115" class="tw tsm" text-anchor="middle">▲ 30%</text></svg>
+<h3>増減の矢印</h3>
+<p><b>こう見えたら：</b>前との差が分からない</p>
+<p><b>直し方：</b>▲▼ と増減率を添える（数字だけ → 矢印つき）</p>
+<code>fix-cmp-04</code>
+</article>
+<!-- /f:fix-cmp-04 -->
+<!-- f:fix-cmp-05 -->
+<article class="fc" id="fix-cmp-05" data-set="比較" data-symptom="2つの選択肢の違いが伝わらない" data-fix="2つの選択肢を VS のカードで向かい合わせる">
+<svg viewBox="0 0 320 180" role="img" aria-label="VS カードの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="26" y="40" width="118" height="100" rx="8" class="bx"/><text x="40" y="66" class="tt" text-anchor="start">手作業</text><text x="40" y="92" class="ts" text-anchor="start">○ 丁寧</text><text x="40" y="114" class="ts" text-anchor="start">△ 遅い</text><rect x="176" y="40" width="118" height="100" rx="8" class="ac"/><text x="190" y="66" class="tw tt" text-anchor="start">AI</text><text x="190" y="92" class="tw ts" text-anchor="start">○ 速い</text><text x="190" y="114" class="tw ts" text-anchor="start">△ 確認が要る</text><circle cx="160" cy="90" r="16" class="hd"/><text x="160" y="95" class="tw tsm" text-anchor="middle">VS</text></svg>
+<h3>VS カード</h3>
+<p><b>こう見えたら：</b>2つの選択肢の違いが伝わらない</p>
+<p><b>直し方：</b>2つの選択肢を VS のカードで向かい合わせる（文章 → VS カード）</p>
+<code>fix-cmp-05</code>
+</article>
+<!-- /f:fix-cmp-05 -->
+<!-- f:fix-cmp-06 -->
+<article class="fc" id="fix-cmp-06" data-set="比較" data-symptom="順位の入れ替わりが伝わらない" data-fix="前と今の順位を線でつなぐ">
+<svg viewBox="0 0 320 180" role="img" aria-label="スロープチャートの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="70" y="34" class="tsm" text-anchor="middle">去年</text><text x="250" y="34" class="tsm" text-anchor="middle">今年</text><text x="40" y="58" class="ts" text-anchor="start">1 検索</text><text x="214" y="58" class="tt ta" text-anchor="start">1 AI 要約</text><text x="40" y="94" class="ts" text-anchor="start">2 共有</text><text x="214" y="94" class="ts" text-anchor="start">2 検索</text><text x="40" y="130" class="tt ta" text-anchor="start">3 AI 要約</text><text x="214" y="130" class="ts" text-anchor="start">3 共有</text><path d="M108 54 L204 90" class="lr"/><path d="M108 90 L204 126" class="lr"/><path d="M108 126 L204 54" class="la"/></svg>
+<h3>スロープチャート</h3>
+<p><b>こう見えたら：</b>順位の入れ替わりが伝わらない</p>
+<p><b>直し方：</b>前と今の順位を線でつなぐ（一覧が2つ → 線でつなぐ）</p>
+<code>fix-cmp-06</code>
+</article>
+<!-- /f:fix-cmp-06 -->
+<!-- f:fix-cmp-07 -->
+<article class="fc" id="fix-cmp-07" data-set="比較" data-symptom="円グラフを2つ並べて比べにくい" data-fix="円グラフをやめ、100% 積み上げ棒を上下に並べる">
+<svg viewBox="0 0 320 180" role="img" aria-label="100% 積み上げ棒の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">問い合わせの内訳</text><text x="28" y="74" class="ts" text-anchor="start">去年</text><rect x="72" y="60" width="108" height="22" rx="2" class="ac"/><text x="126" y="75" class="tw tsm" text-anchor="middle">50%</text><rect x="180" y="60" width="64.8" height="22" rx="2" class="bx2"/><text x="212.4" y="75" class="tsm" text-anchor="middle">30%</text><rect x="244.8" y="60" width="43.2" height="22" rx="2" class="tl"/><text x="266.40000000000003" y="75" class="tsm" text-anchor="middle">20%</text><text x="28" y="114" class="ts" text-anchor="start">今年</text><rect x="72" y="100" width="64.8" height="22" rx="2" class="ac"/><text x="104.4" y="115" class="tw tsm" text-anchor="middle">30%</text><rect x="136.8" y="100" width="108" height="22" rx="2" class="bx2"/><text x="190.8" y="115" class="tsm" text-anchor="middle">50%</text><rect x="244.8" y="100" width="43.2" height="22" rx="2" class="tl"/><text x="266.40000000000003" y="115" class="tsm" text-anchor="middle">20%</text></svg>
+<h3>100% 積み上げ棒</h3>
+<p><b>こう見えたら：</b>円グラフを2つ並べて比べにくい</p>
+<p><b>直し方：</b>円グラフをやめ、100% 積み上げ棒を上下に並べる（円グラフ2つ → 積み上げ棒）</p>
+<code>fix-cmp-07</code>
+</article>
+<!-- /f:fix-cmp-07 -->
+<!-- f:fix-cmp-08 -->
+<article class="fc" id="fix-cmp-08" data-set="比較" data-symptom="良い点と悪い点が混ざって書かれる" data-fix="良い点と気になる点を2列に分ける">
+<svg viewBox="0 0 320 180" role="img" aria-label="メリット・デメリットの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="30" y="34" width="124" height="112" rx="8" class="acb"/><text x="42" y="58" class="tt ta" text-anchor="start">メリット</text><text x="42" y="86" class="ts" text-anchor="start">＋ 速い</text><text x="42" y="110" class="ts" text-anchor="start">＋ 安い</text><rect x="166" y="34" width="124" height="112" rx="8" class="bx"/><text x="178" y="58" class="tt" text-anchor="start">デメリット</text><text x="178" y="86" class="ts" text-anchor="start">－ 確認が要る</text><text x="178" y="110" class="ts" text-anchor="start">－ 癖がある</text></svg>
+<h3>メリット・デメリット</h3>
+<p><b>こう見えたら：</b>良い点と悪い点が混ざって書かれる</p>
+<p><b>直し方：</b>良い点と気になる点を2列に分ける（混ぜて列挙 → 2列）</p>
+<code>fix-cmp-08</code>
+</article>
+<!-- /f:fix-cmp-08 -->
+<!-- f:fix-cmp-09 -->
+<article class="fc" id="fix-cmp-09" data-set="比較" data-symptom="目標に届いたか分からない" data-fix="目標の線を引き、超えた棒だけに色を付ける">
+<svg viewBox="0 0 320 180" role="img" aria-label="基準線の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">支店別の達成率</text><rect x="40" y="59.84615384615384" width="30" height="86.15384615384616" rx="3" class="ac" style="--i:0"/><rect x="88" y="79.84615384615384" width="30" height="66.15384615384616" rx="3" class="bx2" style="--i:1"/><rect x="136" y="47.53846153846153" width="30" height="98.46153846153847" rx="3" class="ac" style="--i:2"/><rect x="184" y="89.07692307692308" width="30" height="56.92307692307692" rx="3" class="bx2" style="--i:3"/><rect x="232" y="66" width="30" height="80" rx="3" class="ac" style="--i:4"/><path d="M34 146 H280" class="lr"/><path d="M32 69 H290" class="lk" stroke-dasharray="5 4"/><text x="290" y="64" class="tsm" text-anchor="end">目標</text></svg>
+<h3>基準線</h3>
+<p><b>こう見えたら：</b>目標に届いたか分からない</p>
+<p><b>直し方：</b>目標の線を引き、超えた棒だけに色を付ける（線なし → 目標線）</p>
+<code>fix-cmp-09</code>
+</article>
+<!-- /f:fix-cmp-09 -->
+<!-- f:fix-cmp-10 -->
+<article class="fc" id="fix-cmp-10" data-set="比較" data-symptom="前と後の変化の大きさが読めない" data-fix="前と後の数字を点と線でつなぐ">
+<svg viewBox="0 0 320 180" role="img" aria-label="ダンベルチャートの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">研修の前と後の点数</text><text x="28" y="71" class="ts" text-anchor="start">企画</text><path d="M106 66 H157.20000000000002" class="lr"/><circle cx="106" cy="66" r="6" class="hd"/><circle cx="157.20000000000002" cy="66" r="7" class="ac"/><text x="169.20000000000002" y="71" class="tt ta" text-anchor="start">+32</text><text x="28" y="103" class="ts" text-anchor="start">資料</text><path d="M122 98 H162" class="lr"/><circle cx="122" cy="98" r="6" class="hd"/><circle cx="162" cy="98" r="7" class="ac"/><text x="174" y="103" class="tt ta" text-anchor="start">+25</text><text x="28" y="135" class="ts" text-anchor="start">発表</text><path d="M90 130 H144.4" class="lr"/><circle cx="90" cy="130" r="6" class="hd"/><circle cx="144.4" cy="130" r="7" class="ac"/><text x="156.4" y="135" class="tt ta" text-anchor="start">+34</text></svg>
+<h3>ダンベルチャート</h3>
+<p><b>こう見えたら：</b>前と後の変化の大きさが読めない</p>
+<p><b>直し方：</b>前と後の数字を点と線でつなぐ（棒が2本ずつ → 点と線）</p>
+<code>fix-cmp-10</code>
+</article>
+<!-- /f:fix-cmp-10 -->
+</div>
+</section>
+<section data-set="話の組み立て">
+<h2>話の組み立て</h2>
+<p class="sub">章と図の並べ方を決める</p>
+<div class="grid">
+<!-- f:fix-story-01 -->
+<article class="fc" id="fix-story-01" data-set="話の組み立て" data-symptom="経緯から始まり、結論が最後まで出てこない" data-fix="最初に結論を1行で置く">
+<svg viewBox="0 0 320 180" role="img" aria-label="結論から話すの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">新しいツールの導入の報告</text><rect x="28" y="60" width="78.66666666666667" height="70" rx="6" class="ac"/><text x="67.33333333333334" y="93" class="tw tt" text-anchor="middle">結論</text><text x="67.33333333333334" y="111" class="tw tsm" text-anchor="middle">A 社に決める</text><circle cx="32" cy="62" r="10" class="nb"/><text x="32" y="66.5" class="tt tsm" text-anchor="middle">1</text><path d="M108.66666666666667 95 L118.66666666666667 95" class="lk" marker-end="url(#th)"/><rect x="120.66666666666667" y="60" width="78.66666666666667" height="70" rx="6" class="bx"/><text x="160" y="93" class="tt" text-anchor="middle">背景</text><text x="160" y="111" class="tsm" text-anchor="middle">去年から検討</text><circle cx="124.66666666666667" cy="62" r="10" class="nb"/><text x="124.66666666666667" y="66.5" class="tt tsm" text-anchor="middle">2</text><path d="M201.33333333333334 95 L211.33333333333334 95" class="lk" marker-end="url(#th)"/><rect x="213.33333333333334" y="60" width="78.66666666666667" height="70" rx="6" class="bx"/><text x="252.66666666666669" y="93" class="tt" text-anchor="middle">経緯</text><text x="252.66666666666669" y="111" class="tsm" text-anchor="middle">3社を試した</text><circle cx="217.33333333333334" cy="62" r="10" class="nb"/><text x="217.33333333333334" y="66.5" class="tt tsm" text-anchor="middle">3</text></svg>
+<h3>結論から話す</h3>
+<p><b>こう見えたら：</b>経緯から始まり、結論が最後まで出てこない</p>
+<p><b>直し方：</b>最初に結論を1行で置く</p>
+<code>fix-story-01</code>
+</article>
+<!-- /f:fix-story-01 -->
+<!-- f:fix-story-02 -->
+<article class="fc" id="fix-story-02" data-set="話の組み立て" data-symptom="主張と理由がばらばらに並ぶ" data-fix="結論・理由・例・結論の順に組む">
+<svg viewBox="0 0 320 180" role="img" aria-label="PREP 法の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">週4日勤務の提案</text><rect x="28" y="50" width="55.5" height="60" rx="6" class="bx"/><text x="55.75" y="78" class="tt" text-anchor="middle">P</text><text x="55.75" y="96" class="tsm" text-anchor="middle">結論</text><circle cx="32" cy="52" r="10" class="nb"/><text x="32" y="56.5" class="tt tsm" text-anchor="middle">1</text><path d="M85.5 80 L95.5 80" class="lk" marker-end="url(#th)"/><rect x="97.5" y="50" width="55.5" height="60" rx="6" class="bx"/><text x="125.25" y="78" class="tt" text-anchor="middle">R</text><text x="125.25" y="96" class="tsm" text-anchor="middle">理由</text><circle cx="101.5" cy="52" r="10" class="nb"/><text x="101.5" y="56.5" class="tt tsm" text-anchor="middle">2</text><path d="M155 80 L165 80" class="lk" marker-end="url(#th)"/><rect x="167" y="50" width="55.5" height="60" rx="6" class="bx"/><text x="194.75" y="78" class="tt" text-anchor="middle">E</text><text x="194.75" y="96" class="tsm" text-anchor="middle">具体例</text><circle cx="171" cy="52" r="10" class="nb"/><text x="171" y="56.5" class="tt tsm" text-anchor="middle">3</text><path d="M224.5 80 L234.5 80" class="lk" marker-end="url(#th)"/><rect x="236.5" y="50" width="55.5" height="60" rx="6" class="ac"/><text x="264.25" y="78" class="tw tt" text-anchor="middle">P</text><text x="264.25" y="96" class="tw tsm" text-anchor="middle">結論</text><circle cx="240.5" cy="52" r="10" class="nb"/><text x="240.5" y="56.5" class="tt tsm" text-anchor="middle">4</text><path d="M60 116 Q160 150 260 116" class="la" marker-end="url(#tha)"/></svg>
+<h3>PREP 法</h3>
+<p><b>こう見えたら：</b>主張と理由がばらばらに並ぶ</p>
+<p><b>直し方：</b>結論・理由・例・結論の順に組む</p>
+<code>fix-story-02</code>
+</article>
+<!-- /f:fix-story-02 -->
+<!-- f:fix-story-03 -->
+<article class="fc" id="fix-story-03" data-set="話の組み立て" data-symptom="前提を知らない相手に、急に本題から入る" data-fix="状況・問題・問い・答えの順に並べる">
+<svg viewBox="0 0 320 180" role="img" aria-label="SCQAの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">問い合わせ対応の見直し</text><rect x="30" y="120" width="56" height="44" rx="6" class="bx"/><text x="58" y="140" class="tt" text-anchor="middle">S</text><text x="58" y="158" class="tsm" text-anchor="middle">状況</text><circle cx="34" cy="122" r="10" class="nb"/><text x="34" y="126.5" class="tt tsm" text-anchor="middle">1</text><rect x="96" y="98" width="56" height="44" rx="6" class="bx"/><text x="124" y="118" class="tt" text-anchor="middle">C</text><text x="124" y="136" class="tsm" text-anchor="middle">問題</text><circle cx="100" cy="100" r="10" class="nb"/><text x="100" y="104.5" class="tt tsm" text-anchor="middle">2</text><rect x="162" y="76" width="56" height="44" rx="6" class="bx"/><text x="190" y="96" class="tt" text-anchor="middle">Q</text><text x="190" y="114" class="tsm" text-anchor="middle">問い</text><circle cx="166" cy="78" r="10" class="nb"/><text x="166" y="82.5" class="tt tsm" text-anchor="middle">3</text><rect x="228" y="54" width="56" height="44" rx="6" class="ac"/><text x="256" y="74" class="tw tt" text-anchor="middle">A</text><text x="256" y="92" class="tw tsm" text-anchor="middle">答え</text><circle cx="232" cy="56" r="10" class="nb"/><text x="232" y="60.5" class="tt tsm" text-anchor="middle">4</text></svg>
+<h3>SCQA</h3>
+<p><b>こう見えたら：</b>前提を知らない相手に、急に本題から入る</p>
+<p><b>直し方：</b>状況・問題・問い・答えの順に並べる</p>
+<code>fix-story-03</code>
+</article>
+<!-- /f:fix-story-03 -->
+<!-- f:fix-story-04 -->
+<article class="fc" id="fix-story-04" data-set="話の組み立て" data-symptom="根拠がばらばらで、どれが一番か分からない" data-fix="結論の下に根拠を3つぶら下げる">
+<svg viewBox="0 0 320 180" role="img" aria-label="ピラミッド構造の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="90" y="32" width="140" height="30" rx="6" class="ac"/><text x="160" y="52" class="tw tt" text-anchor="middle">結論：A 社に決める</text><path d="M160 62 V76 M60 76 H260 M60 76 V90 M160 76 V90 M260 76 V90" class="lk"/><rect x="22" y="90" width="76" height="44" rx="6" class="bx"/><text x="60" y="110" class="tt" text-anchor="middle">根拠</text><text x="60" y="128" class="tsm" text-anchor="middle">料金が安い</text><rect x="122" y="90" width="76" height="44" rx="6" class="bx"/><text x="160" y="110" class="tt" text-anchor="middle">根拠</text><text x="160" y="128" class="tsm" text-anchor="middle">導入が早い</text><rect x="222" y="90" width="76" height="44" rx="6" class="bx"/><text x="260" y="110" class="tt" text-anchor="middle">根拠</text><text x="260" y="128" class="tsm" text-anchor="middle">実績が多い</text></svg>
+<h3>ピラミッド構造</h3>
+<p><b>こう見えたら：</b>根拠がばらばらで、どれが一番か分からない</p>
+<p><b>直し方：</b>結論の下に根拠を3つぶら下げる</p>
+<code>fix-story-04</code>
+</article>
+<!-- /f:fix-story-04 -->
+<!-- f:fix-story-05 -->
+<article class="fc" id="fix-story-05" data-set="話の組み立て" data-symptom="事実と提案がつながらない" data-fix="事実・解釈・行動の3つで組む">
+<svg viewBox="0 0 320 180" role="img" aria-label="空・雨・傘の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">解約が増えた件</text><rect x="28" y="60" width="78.66666666666667" height="70" rx="6" class="bx"/><text x="67.33333333333334" y="93" class="tt" text-anchor="middle">空：事実</text><text x="67.33333333333334" y="111" class="tsm" text-anchor="middle">解約が倍に</text><circle cx="32" cy="62" r="10" class="nb"/><text x="32" y="66.5" class="tt tsm" text-anchor="middle">1</text><path d="M108.66666666666667 95 L118.66666666666667 95" class="lk" marker-end="url(#th)"/><rect x="120.66666666666667" y="60" width="78.66666666666667" height="70" rx="6" class="bx"/><text x="160" y="93" class="tt" text-anchor="middle">雨：解釈</text><text x="160" y="111" class="tsm" text-anchor="middle">値上げが原因</text><circle cx="124.66666666666667" cy="62" r="10" class="nb"/><text x="124.66666666666667" y="66.5" class="tt tsm" text-anchor="middle">2</text><path d="M201.33333333333334 95 L211.33333333333334 95" class="lk" marker-end="url(#th)"/><rect x="213.33333333333334" y="60" width="78.66666666666667" height="70" rx="6" class="ac"/><text x="252.66666666666669" y="93" class="tw tt" text-anchor="middle">傘：行動</text><text x="252.66666666666669" y="111" class="tw tsm" text-anchor="middle">旧料金も残す</text><circle cx="217.33333333333334" cy="62" r="10" class="nb"/><text x="217.33333333333334" y="66.5" class="tt tsm" text-anchor="middle">3</text></svg>
+<h3>空・雨・傘</h3>
+<p><b>こう見えたら：</b>事実と提案がつながらない</p>
+<p><b>直し方：</b>事実・解釈・行動の3つで組む</p>
+<code>fix-story-05</code>
+</article>
+<!-- /f:fix-story-05 -->
+<!-- f:fix-story-06 -->
+<article class="fc" id="fix-story-06" data-set="話の組み立て" data-symptom="打ち手の理由が分からない" data-fix="問題、原因、打ち手の順に置く">
+<svg viewBox="0 0 320 180" role="img" aria-label="問題→原因→打ち手の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">問い合わせの返信</text><rect x="28" y="60" width="78.66666666666667" height="70" rx="6" class="bx"/><text x="67.33333333333334" y="93" class="tt" text-anchor="middle">問題</text><text x="67.33333333333334" y="111" class="tsm" text-anchor="middle">返信が遅い</text><circle cx="32" cy="62" r="10" class="nb"/><text x="32" y="66.5" class="tt tsm" text-anchor="middle">1</text><path d="M108.66666666666667 95 L118.66666666666667 95" class="lk" marker-end="url(#th)"/><rect x="120.66666666666667" y="60" width="78.66666666666667" height="70" rx="6" class="bx"/><text x="160" y="93" class="tt" text-anchor="middle">原因</text><text x="160" y="111" class="tsm" text-anchor="middle">同じ質問が多い</text><circle cx="124.66666666666667" cy="62" r="10" class="nb"/><text x="124.66666666666667" y="66.5" class="tt tsm" text-anchor="middle">2</text><path d="M201.33333333333334 95 L211.33333333333334 95" class="lk" marker-end="url(#th)"/><rect x="213.33333333333334" y="60" width="78.66666666666667" height="70" rx="6" class="ac"/><text x="252.66666666666669" y="93" class="tw tt" text-anchor="middle">打ち手</text><text x="252.66666666666669" y="111" class="tw tsm" text-anchor="middle">AI が一次回答</text><circle cx="217.33333333333334" cy="62" r="10" class="nb"/><text x="217.33333333333334" y="66.5" class="tt tsm" text-anchor="middle">3</text></svg>
+<h3>問題→原因→打ち手</h3>
+<p><b>こう見えたら：</b>打ち手の理由が分からない</p>
+<p><b>直し方：</b>問題、原因、打ち手の順に置く</p>
+<code>fix-story-06</code>
+</article>
+<!-- /f:fix-story-06 -->
+<!-- f:fix-story-07 -->
+<article class="fc" id="fix-story-07" data-set="話の組み立て" data-symptom="案を1つだけ出して、ほかは考えたかと聞かれる" data-fix="案を比べてから、1つを推す">
+<svg viewBox="0 0 320 180" role="img" aria-label="比較して推すの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">外注先の選び方</text><rect x="28" y="60" width="76" height="70" rx="6" class="bx"/><text x="66" y="93" class="tt" text-anchor="middle">A 案</text><text x="66" y="111" class="tsm" text-anchor="middle">速さ ×</text><rect x="118" y="60" width="76" height="70" rx="6" class="bx"/><text x="156" y="93" class="tt" text-anchor="middle">B 案</text><text x="156" y="111" class="tsm" text-anchor="middle">料金 ○ 速さ ○</text><path d="M198 95 L212 95" class="lk" marker-end="url(#th)"/><rect x="214" y="60" width="78" height="70" rx="6" class="ac"/><text x="253" y="93" class="tw tt" text-anchor="middle">推す</text><text x="253" y="111" class="tw tsm" text-anchor="middle">B 案で進める</text></svg>
+<h3>比較して推す</h3>
+<p><b>こう見えたら：</b>案を1つだけ出して、ほかは考えたかと聞かれる</p>
+<p><b>直し方：</b>案を比べてから、1つを推す</p>
+<code>fix-story-07</code>
+</article>
+<!-- /f:fix-story-07 -->
+<!-- f:fix-story-08 -->
+<article class="fc" id="fix-story-08" data-set="話の組み立て" data-symptom="効果が伝わらない" data-fix="前と後を並べ、差を見せる">
+<svg viewBox="0 0 320 180" role="img" aria-label="ビフォーアフターの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">日報づくりの手間</text><rect x="28" y="48" width="120" height="100" rx="8" class="bx"/><text x="88" y="74" class="tt" text-anchor="middle">導入前</text><rect x="44" y="90" width="88" height="12" rx="6" class="hd"/><text x="88" y="128" class="ts" text-anchor="middle">月 40 時間</text><path d="M152 98 L170 98" class="lk" marker-end="url(#th)"/><rect x="172" y="48" width="120" height="100" rx="8" class="ac"/><text x="232" y="74" class="tw tt" text-anchor="middle">導入後</text><rect x="222" y="90" width="20" height="12" rx="6" class="wl"/><text x="232" y="128" class="tw ts" text-anchor="middle">月 8 時間</text></svg>
+<h3>ビフォーアフター</h3>
+<p><b>こう見えたら：</b>効果が伝わらない</p>
+<p><b>直し方：</b>前と後を並べ、差を見せる</p>
+<code>fix-story-08</code>
+</article>
+<!-- /f:fix-story-08 -->
+<!-- f:fix-story-09 -->
+<article class="fc" id="fix-story-09" data-set="話の組み立て" data-symptom="言いたいことが多すぎる" data-fix="言うことを3つに絞る">
+<svg viewBox="0 0 320 180" role="img" aria-label="3つに絞るの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">選んだ理由</text><rect x="28" y="60" width="80" height="70" rx="6" class="ac"/><text x="68" y="100" class="tw tt" text-anchor="middle">料金が安い</text><circle cx="32" cy="62" r="10" class="nb"/><text x="32" y="66.5" class="tt tsm" text-anchor="middle">1</text><rect x="118" y="60" width="80" height="70" rx="6" class="bx"/><text x="158" y="100" class="tt" text-anchor="middle">導入が3日</text><circle cx="122" cy="62" r="10" class="nb"/><text x="122" y="66.5" class="tt tsm" text-anchor="middle">2</text><rect x="208" y="60" width="80" height="70" rx="6" class="bx"/><text x="248" y="100" class="tt" text-anchor="middle">実績 300 社</text><circle cx="212" cy="62" r="10" class="nb"/><text x="212" y="66.5" class="tt tsm" text-anchor="middle">3</text></svg>
+<h3>3つに絞る</h3>
+<p><b>こう見えたら：</b>言いたいことが多すぎる</p>
+<p><b>直し方：</b>言うことを3つに絞る</p>
+<code>fix-story-09</code>
+</article>
+<!-- /f:fix-story-09 -->
+<!-- f:fix-story-11 -->
+<article class="fc" id="fix-story-11" data-set="話の組み立て" data-symptom="質疑で同じ反論が出る" data-fix="出そうな反対意見と、その答えを先に入れる">
+<svg viewBox="0 0 320 180" role="img" aria-label="反対意見に先回りの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="32" class="tsm" text-anchor="start">AI で返信する提案</text><rect x="28" y="74" width="76" height="60" rx="6" class="bx"/><text x="66" y="102" class="tt" text-anchor="middle">提案</text><text x="66" y="120" class="tsm" text-anchor="middle">AI が一次回答</text><rect x="118" y="40" width="90" height="56" rx="6" class="dash-b"/><text x="163" y="64" class="tt" text-anchor="middle">出そうな反対</text><text x="163" y="82" class="tsm" text-anchor="middle">間違えない？</text><path d="M208 80 L220 96" class="lk" marker-end="url(#th)"/><rect x="222" y="90" width="70" height="56" rx="6" class="ac"/><text x="257" y="116" class="tw tt" text-anchor="middle">答え</text><text x="257" y="134" class="tw tsm" text-anchor="middle">人が確認</text></svg>
+<h3>反対意見に先回り</h3>
+<p><b>こう見えたら：</b>質疑で同じ反論が出る</p>
+<p><b>直し方：</b>出そうな反対意見と、その答えを先に入れる</p>
+<code>fix-story-11</code>
+</article>
+<!-- /f:fix-story-11 -->
+<!-- f:fix-story-13 -->
+<article class="fc" id="fix-story-13" data-set="話の組み立て" data-symptom="専門用語で、他の職種の読み手が止まる" data-fix="専門用語は、初めて出る所で一言説明する">
+<svg viewBox="0 0 320 180" role="img" aria-label="専門用語に一言の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="28" y="56" class="tt" text-anchor="start">注文は API を通ります</text><rect x="28" y="80" width="264" height="62" rx="6" class="bx"/><text x="42" y="105" class="tsm" text-anchor="start">API：画面とサーバーの</text><text x="42" y="126" class="tsm" text-anchor="start">あいだにある受付の窓口</text></svg>
+<h3>専門用語に一言</h3>
+<p><b>こう見えたら：</b>専門用語で、他の職種の読み手が止まる</p>
+<p><b>直し方：</b>専門用語は、初めて出る所で一言説明する</p>
+<code>fix-story-13</code>
+</article>
+<!-- /f:fix-story-13 -->
+</div>
+</section>
+<section data-set="動き">
+<h2>動き</h2>
+<p class="sub">見せる順番を動きで決める（画面に入ったときと、マウスを乗せたときに動く）</p>
+<div class="grid">
+<!-- f:fix-motion-01 -->
+<article class="fc" id="fix-motion-01" data-set="動き" data-symptom="箇条書きを先に全部読まれる" data-fix="箇条書きを1項目ずつ、話す順に出す" data-motion>
+<svg viewBox="0 0 320 180" role="img" aria-label="1項目ずつ表示の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="30" y="30" width="110" height="10" rx="5" class="hd"/><g class="a-in"><circle cx="36" cy="66" r="4" class="ac"/><rect x="48" y="62" width="170" height="7" rx="3.5" class="tl"/></g><g class="a-in"><circle cx="36" cy="88" r="4" class="ac"/><rect x="48" y="84" width="200" height="7" rx="3.5" class="tl"/></g><g class="a-in"><circle cx="36" cy="110" r="4" class="ac"/><rect x="48" y="106" width="150" height="7" rx="3.5" class="tl"/></g><g class="a-in"><circle cx="36" cy="132" r="4" class="ac"/><rect x="48" y="128" width="180" height="7" rx="3.5" class="tl"/></g></svg>
+<h3>1項目ずつ表示</h3>
+<p><b>こう見えたら：</b>箇条書きを先に全部読まれる</p>
+<p><b>直し方：</b>箇条書きを1項目ずつ、話す順に出す</p>
+<code>fix-motion-01</code>
+</article>
+<!-- /f:fix-motion-01 -->
+<!-- f:fix-motion-02 -->
+<article class="fc" id="fix-motion-02" data-set="動き" data-symptom="いちばん大事な数字が埋もれる" data-fix="数字を 0 から数え上げて見せる" data-motion>
+<svg viewBox="0 0 320 180" role="img" aria-label="カウントアップの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="160" y="58" class="tsm" text-anchor="middle">作業時間の削減</text><text x="160" y="124" class="big ta" text-anchor="middle" data-count="63" data-suffix="%">63%</text></svg>
+<h3>カウントアップ</h3>
+<p><b>こう見えたら：</b>いちばん大事な数字が埋もれる</p>
+<p><b>直し方：</b>数字を 0 から数え上げて見せる</p>
+<code>fix-motion-02</code>
+</article>
+<!-- /f:fix-motion-02 -->
+<!-- f:fix-motion-03 -->
+<article class="fc" id="fix-motion-03" data-set="動き" data-symptom="どの図の話か伝わらない" data-fix="結論の図に寄っていく" data-motion>
+<svg viewBox="0 0 320 180" role="img" aria-label="ズームインの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="30" y="30" width="120" height="120" rx="6" class="tl"/><g class="a-zoom"><rect x="170" y="30" width="120" height="120" rx="6" class="ac"/></g></svg>
+<h3>ズームイン</h3>
+<p><b>こう見えたら：</b>どの図の話か伝わらない</p>
+<p><b>直し方：</b>結論の図に寄っていく</p>
+<code>fix-motion-03</code>
+</article>
+<!-- /f:fix-motion-03 -->
+<!-- f:fix-motion-04 -->
+<article class="fc" id="fix-motion-04" data-set="動き" data-symptom="課題と解決のつながりが伝わらない" data-fix="課題から解決へ矢印を伸ばしてつなぐ" data-motion>
+<svg viewBox="0 0 320 180" role="img" aria-label="伸びる矢印の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="30" y="72" width="70" height="40" rx="6" class="bx"/><text x="65" y="97" class="tt" text-anchor="middle">課題</text><rect x="220" y="72" width="70" height="40" rx="6" class="ac"/><text x="255" y="97" class="tw tt" text-anchor="middle">解決</text><g class="a-draw"><path d="M104 92 H214" class="lk" marker-end="url(#th)" pathLength="1"/></g></svg>
+<h3>伸びる矢印</h3>
+<p><b>こう見えたら：</b>課題と解決のつながりが伝わらない</p>
+<p><b>直し方：</b>課題から解決へ矢印を伸ばしてつなぐ</p>
+<code>fix-motion-04</code>
+</article>
+<!-- /f:fix-motion-04 -->
+<!-- f:fix-motion-05 -->
+<article class="fc" id="fix-motion-05" data-set="動き" data-symptom="棒グラフの差が一度に見えて伝わらない" data-fix="棒を左から順に下から伸ばす" data-motion>
+<svg viewBox="0 0 320 180" role="img" aria-label="グラフの伸長の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><g class="a-grow"><rect x="50" y="110" width="40" height="40" rx="3" class="bx2" style="--i:0"/><rect x="108" y="95" width="40" height="55" rx="3" class="bx2" style="--i:1"/><rect x="166" y="80" width="40" height="70" rx="3" class="bx2" style="--i:2"/><rect x="224" y="40" width="40" height="110" rx="3" class="ac" style="--i:3"/><path d="M44 150 H282" class="lr"/></g></svg>
+<h3>グラフの伸長</h3>
+<p><b>こう見えたら：</b>棒グラフの差が一度に見えて伝わらない</p>
+<p><b>直し方：</b>棒を左から順に下から伸ばす</p>
+<code>fix-motion-05</code>
+</article>
+<!-- /f:fix-motion-05 -->
+<!-- f:fix-motion-06 -->
+<article class="fc" id="fix-motion-06" data-set="動き" data-symptom="前の図と次の図のつながりが切れる" data-fix="前の図から形を変えてつなぐ" data-motion>
+<svg viewBox="0 0 320 180" role="img" aria-label="変形（モーフ）の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><g class="a-morph"><rect x="110" y="60" width="100" height="60" rx="10" class="ac"/></g></svg>
+<h3>変形（モーフ）</h3>
+<p><b>こう見えたら：</b>前の図と次の図のつながりが切れる</p>
+<p><b>直し方：</b>前の図から形を変えてつなぐ</p>
+<code>fix-motion-06</code>
+</article>
+<!-- /f:fix-motion-06 -->
+<!-- f:fix-motion-07 -->
+<article class="fc" id="fix-motion-07" data-set="動き" data-symptom="大事な一文が流される" data-fix="大事な一文にマーカーを引く" data-motion>
+<svg viewBox="0 0 320 180" role="img" aria-label="マーカー強調の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="50" y="48" width="200" height="7" rx="3.5" class="tl"/><g class="a-mark"><rect x="46" y="72" width="170" height="24" rx="4" class="acb" style="transform-origin:46px 0"/></g><text x="52" y="90" class="tt2" text-anchor="start">ここがいちばん大事</text><rect x="50" y="116" width="180" height="7" rx="3.5" class="tl"/></svg>
+<h3>マーカー強調</h3>
+<p><b>こう見えたら：</b>大事な一文が流される</p>
+<p><b>直し方：</b>大事な一文にマーカーを引く</p>
+<code>fix-motion-07</code>
+</article>
+<!-- /f:fix-motion-07 -->
+<!-- f:fix-motion-08 -->
+<article class="fc" id="fix-motion-08" data-set="動き" data-symptom="今までとこれからの違いが伝わらない" data-fix="今までとこれからを左右から出す" data-motion>
+<svg viewBox="0 0 320 180" role="img" aria-label="左右の比較の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><g class="a-left"><rect x="30" y="40" width="120" height="100" rx="8" class="bx"/><text x="44" y="64" class="tt" text-anchor="start">今まで</text><rect x="44" y="80" width="80" height="7" rx="3.5" class="tl"/><rect x="44" y="94" width="60" height="7" rx="3.5" class="tl"/></g><g class="a-right"><rect x="170" y="40" width="120" height="100" rx="8" class="ac"/><text x="184" y="64" class="tw tt" text-anchor="start">これから</text><rect x="184" y="80" width="80" height="7" rx="3.5" class="wl"/><rect x="184" y="94" width="60" height="7" rx="3.5" class="wl"/></g></svg>
+<h3>左右の比較</h3>
+<p><b>こう見えたら：</b>今までとこれからの違いが伝わらない</p>
+<p><b>直し方：</b>今までとこれからを左右から出す</p>
+<code>fix-motion-08</code>
+</article>
+<!-- /f:fix-motion-08 -->
+<!-- f:fix-motion-09 -->
+<article class="fc" id="fix-motion-09" data-set="動き" data-symptom="本文から読まれて結論が後回しになる" data-fix="結論の見出しを先に出し、あとから本文を出す" data-motion>
+<svg viewBox="0 0 320 180" role="img" aria-label="見出し先行の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="36" y="56" class="th3" text-anchor="start">結論：3つに絞る</text><g class="a-late"><rect x="36" y="78" width="220" height="7" rx="3.5" class="tl"/><rect x="36" y="91" width="190" height="7" rx="3.5" class="tl"/><rect x="36" y="104" width="200" height="7" rx="3.5" class="tl"/></g></svg>
+<h3>見出し先行</h3>
+<p><b>こう見えたら：</b>本文から読まれて結論が後回しになる</p>
+<p><b>直し方：</b>結論の見出しを先に出し、あとから本文を出す</p>
+<code>fix-motion-09</code>
+</article>
+<!-- /f:fix-motion-09 -->
+<!-- f:fix-motion-10 -->
+<article class="fc" id="fix-motion-10" data-set="動き" data-symptom="どの箱の話をしているか迷われる" data-fix="話している箱以外を薄くする" data-motion>
+<svg viewBox="0 0 320 180" role="img" aria-label="スポットライトの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><g class="a-dim"><rect x="30" y="50" width="80" height="90" rx="8" class="bx"/></g><g class=""><rect x="120" y="50" width="80" height="90" rx="8" class="ac"/></g><g class="a-dim"><rect x="210" y="50" width="80" height="90" rx="8" class="bx"/></g></svg>
+<h3>スポットライト</h3>
+<p><b>こう見えたら：</b>どの箱の話をしているか迷われる</p>
+<p><b>直し方：</b>話している箱以外を薄くする</p>
+<code>fix-motion-10</code>
+</article>
+<!-- /f:fix-motion-10 -->
+<!-- f:fix-motion-11 -->
+<article class="fc" id="fix-motion-11" data-set="動き" data-symptom="推移が一度に見えて流れが伝わらない" data-fix="線を左から右へ引くように描く" data-motion>
+<svg viewBox="0 0 320 180" role="img" aria-label="折れ線の描画の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><path d="M30 150 H290" class="lr"/><g class="a-draw"><path d="M36 138 L90 112 L140 120 L190 86 L240 72 L284 36" class="la" pathLength="1" fill="none"/></g></svg>
+<h3>折れ線の描画</h3>
+<p><b>こう見えたら：</b>推移が一度に見えて流れが伝わらない</p>
+<p><b>直し方：</b>線を左から右へ引くように描く</p>
+<code>fix-motion-11</code>
+</article>
+<!-- /f:fix-motion-11 -->
+<!-- f:fix-motion-15 -->
+<article class="fc" id="fix-motion-15" data-set="動き" data-symptom="上がったのか下がったのか一目で分からない" data-fix="増えたら上向きの矢印をはずませて出す" data-motion>
+<svg viewBox="0 0 320 180" role="img" aria-label="増減バッジの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><text x="40" y="92" class="big3" text-anchor="start">3,450</text><g class="a-pop"><rect x="40" y="108" width="84" height="26" rx="13" class="ac"/><text x="82" y="126" class="tw tt" text-anchor="middle">▲ 18%</text></g><path d="M180 120 L210 112 L232 118 L280 70" class="la" fill="none"/></svg>
+<h3>増減バッジ</h3>
+<p><b>こう見えたら：</b>上がったのか下がったのか一目で分からない</p>
+<p><b>直し方：</b>増えたら上向きの矢印をはずませて出す</p>
+<code>fix-motion-15</code>
+</article>
+<!-- /f:fix-motion-15 -->
+<!-- f:fix-motion-17 -->
+<article class="fc" id="fix-motion-17" data-set="動き" data-symptom="線の上の値が読めない" data-fix="線をなぞると、その時点の数字を出す" data-motion>
+<svg viewBox="0 0 320 180" role="img" aria-label="ツールチップの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><path d="M36 140 L100 118 L150 124 L210 90 L270 62" class="lr" fill="none"/><g class="a-pop"><circle cx="270" cy="62" r="6" class="ac"/><rect x="232" y="24" width="64" height="26" rx="6" class="hd"/><text x="264" y="42" class="tw tsm" text-anchor="middle">835件</text></g></svg>
+<h3>ツールチップ</h3>
+<p><b>こう見えたら：</b>線の上の値が読めない</p>
+<p><b>直し方：</b>線をなぞると、その時点の数字を出す</p>
+<code>fix-motion-17</code>
+</article>
+<!-- /f:fix-motion-17 -->
+<!-- f:fix-motion-19 -->
+<article class="fc" id="fix-motion-19" data-set="動き" data-symptom="内訳が一度に見えて分からない" data-fix="内訳を下から1段ずつ積む" data-motion>
+<svg viewBox="0 0 320 180" role="img" aria-label="積み上げ棒の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><g class="a-in"><rect x="70" y="110" width="46" height="40" rx="2" class="tl"/></g><g class="a-in"><rect x="70" y="86" width="46" height="24" rx="2" class="hd"/></g><g class="a-in"><rect x="70" y="68" width="46" height="18" rx="2" class="ac"/></g><g class="a-in"><rect x="140" y="102" width="46" height="48" rx="2" class="tl"/></g><g class="a-in"><rect x="140" y="78" width="46" height="24" rx="2" class="hd"/></g><g class="a-in"><rect x="140" y="54" width="46" height="24" rx="2" class="ac"/></g><g class="a-in"><rect x="210" y="94" width="46" height="56" rx="2" class="tl"/></g><g class="a-in"><rect x="210" y="70" width="46" height="24" rx="2" class="hd"/></g><g class="a-in"><rect x="210" y="40" width="46" height="30" rx="2" class="ac"/></g><path d="M56 150 H280" class="lr"/></svg>
+<h3>積み上げ棒</h3>
+<p><b>こう見えたら：</b>内訳が一度に見えて分からない</p>
+<p><b>直し方：</b>内訳を下から1段ずつ積む</p>
+<code>fix-motion-19</code>
+</article>
+<!-- /f:fix-motion-19 -->
+<!-- f:fix-motion-22 -->
+<article class="fc" id="fix-motion-22" data-set="動き" data-symptom="線が多くて、どれを見ればよいか分からない" data-fix="伝えたい線だけに色を付け、ほかは薄くする" data-motion>
+<svg viewBox="0 0 320 180" role="img" aria-label="1本だけ強調の見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><path d="M36 120 L110 110 L180 116 L284 100" class="lr" fill="none"/><path d="M36 104 L110 120 L180 104 L284 112" class="lr" fill="none"/><g class="a-draw"><path d="M36 140 L110 126 L180 92 L284 40" class="la" pathLength="1" fill="none"/></g></svg>
+<h3>1本だけ強調</h3>
+<p><b>こう見えたら：</b>線が多くて、どれを見ればよいか分からない</p>
+<p><b>直し方：</b>伝えたい線だけに色を付け、ほかは薄くする</p>
+<code>fix-motion-22</code>
+</article>
+<!-- /f:fix-motion-22 -->
+<!-- f:fix-motion-23 -->
+<article class="fc" id="fix-motion-23" data-set="動き" data-symptom="目標を超えたのか一目で分からない" data-fix="目標の線を引き、超えた棒だけ色を変える" data-motion>
+<svg viewBox="0 0 320 180" role="img" aria-label="目標ラインの見本"><rect x="14" y="12" width="292" height="156" rx="8" class="sl"/><rect x="70" y="96" width="50" height="54" rx="2" class="tl"/><rect x="140" y="80" width="50" height="70" rx="2" class="tl"/><g class="a-grow"><rect x="210" y="48" width="50" height="102" rx="2" class="ac"/></g><path d="M56 66 H280" class="lk" stroke-dasharray="6 4"/><text x="280" y="60" class="tsm" text-anchor="end">目標</text><path d="M56 150 H280" class="lr"/></svg>
+<h3>目標ライン</h3>
+<p><b>こう見えたら：</b>目標を超えたのか一目で分からない</p>
+<p><b>直し方：</b>目標の線を引き、超えた棒だけ色を変える</p>
+<code>fix-motion-23</code>
+</article>
+<!-- /f:fix-motion-23 -->
+</div>
+</section>
+</main>
+<script>
+(()=>{const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;const count=c=>c.querySelectorAll('[data-count]').forEach(n=>{const to=+n.dataset.count,p=n.dataset.prefix||'',s=n.dataset.suffix||'',t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/900);n.textContent=p+Math.round(to*k*(2-k))+s;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('play');if(!reduce)count(e.target);o.unobserve(e.target)}}),{threshold:.4});document.querySelectorAll('.fc[data-motion]').forEach(c=>o.observe(c));
+if(!reduce){let mx,my;addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY},{passive:true});document.querySelectorAll('.fc[data-motion]').forEach(c=>c.addEventListener('mouseenter',e=>{if(e.clientX===mx&&e.clientY===my)return;c.classList.remove('play');void c.offsetWidth;c.classList.add('play');count(c)}))}})();
+</script>
+</body></html>
