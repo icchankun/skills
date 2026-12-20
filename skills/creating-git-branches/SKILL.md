@@ -63,13 +63,13 @@ gitの差分や会話の文脈をもとに、[Conventional Branch](https://conve
 `git wt`（`git worktree` のラッパー）でworktreeを作成する:
 
 ```bash
-git wt <ブランチ名> <作成元>
-git branch --unset-upstream <ブランチ名>
-git config branch.<ブランチ名>.gh-merge-base <PRのマージ先>
+<skill のディレクトリ>/scripts/create-worktree.sh <ブランチ名> <作成元> <PRのマージ先>
 ```
 
-- `origin/<ベース>` から切ると、追跡先が `origin/<ベース>` になる。そのままだと `git pull` でベースを取り込み、状態表示もベースとの比較になるので、2行目で外す。指定されたブランチの上に積んだときは追跡先が付かないので、2行目は失敗してよい。
-- 3行目で PR のマージ先を記録する。ベースから切ったときはベースの名前（`origin/` を付けない）、指定されたブランチの上に積んだときはそのブランチの名前。`creating-pull-requests` と `gh pr create` はこれを PR のマージ先に使う。
+スクリプトは、worktree を作り、追跡先を外し、PR のマージ先を `branch.<ブランチ名>.gh-merge-base` に記録する。
+
+- `origin/<ベース>` から切ると、追跡先が `origin/<ベース>` になる。そのままだと `git pull` でベースを取り込み、状態表示もベースとの比較になるので、スクリプトが外す。指定されたブランチの上に積んだときは追跡先が付かないので、何もしない。
+- `<PRのマージ先>` は、ベースから切ったときはベースの名前（`origin/` を付けない）、指定されたブランチの上に積んだときはそのブランチの名前。`creating-pull-requests` と `gh pr create` はこれを PR のマージ先に使う。
 - 指定されたブランチの上に積んだときは、続けて `stacking-pull-requests` の 1 で手元のスタックに足す。
 
 ### ステップ6: 報告

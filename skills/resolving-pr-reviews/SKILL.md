@@ -176,15 +176,17 @@ GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash <ベースブランチ>
 4. 各スレッドに返信する。`comment_id` にはスレッドの最初のコメントの `database_id` を使う:
 
    ```bash
-   gh api repos/{owner}/{repo}/pulls/{pr_number}/comments/{comment_id}/replies -f body="返信本文"
+   <skill のディレクトリ>/scripts/reply.sh "$REPO" <PR番号> <comment_id> <返信文のファイル> [<thread_id>]
    ```
+
+   返信文はファイルに書いて渡す。引数に直接渡すと、記号や改行が崩れるため。`thread_id` を付けると、返信のあとにそのスレッドを resolve する。付けるのは、5 の判定で resolve するスレッドだけ。
 
    URL を含める場合は、`gh api` でGitHub上にコミットが存在することを確認してから返信する（リンク切れ防止）。
 
    返信の中身・リンクの作り方・footer は `<skill のディレクトリ>/references/replies.md` に従う。返信文は `yomiyasu`（英語なら `humanizer`）で推敲してから投稿する。
 
 5. resolve する（スレッドの最初のコメントの `author_type` で判定）:
-   - `Bot` → 返信後に resolve する（GraphQL mutation `resolveReviewThread` を `thread_id` で実行）。「直さない」も resolve する。残すと次のラウンドで同じスレッドを拾い直すため
+   - `Bot` → 返信後に resolve する（4 のスクリプトに `thread_id` を渡す）。「直さない」も resolve する。残すと次のラウンドで同じスレッドを拾い直すため
    - `User` → 返信のみ。resolve はレビュアーが行う
 
 ## ステップ6: Copilot の再レビューを待つ
