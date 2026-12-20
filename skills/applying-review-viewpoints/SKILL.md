@@ -12,7 +12,7 @@ description: コードレビューで差分に当てる観点・指摘の重さ�
 | ガイドライン | 読むとき |
 |---|---|
 | [references/guidelines/common.md](references/guidelines/common.md) | いつも |
-| [references/guidelines/backend.md](references/guidelines/backend.md) | サーバー側のコードを変えた（Ruby のファイル、`Gemfile`、`db/migrate`、`config/` など） |
+| [references/guidelines/rails.md](references/guidelines/rails.md) | Ruby・Rails のコードを変えた（`*.rb`、`Gemfile`、`db/migrate`、`config/` など） |
 | [references/guidelines/terraform.md](references/guidelines/terraform.md) | Terraform のコードを変えた（`*.tf`、`*.tfvars`、`.terraform.lock.hcl`） |
 
 | 観点 | 当てるとき | 見ること |
@@ -41,23 +41,25 @@ description: コードレビューで差分に当てる観点・指摘の重さ�
 
 approve を止めるのは must と should だけで、ask・nit・fyi は止めない。ask は作者が答えるまで次のラウンドに持ち越し、fyi は返事が要らないので持ち越さない。
 
-テストの抜けは、その動作が壊れたときの影響で重さを決める。
+テストの指摘は、should に当たるときだけ挙げる。
 
 - should: 認証・権限、お金やポイントの計算、個人情報の扱い、データを消すか書き換える処理のテストが抜けている
-- nit: ほかの動作のテストの抜けと、テストの書き方
+- 指摘しない: ほかの動作のテストの抜け、テストの書き方・データ・差し替えやすさ
 
-テストの抜けを一律に should にすると、動作は正しい PR の approve が止まり、往復が増える。nit でも作者はたいてい直す。
+テストの抜けを一律に should にすると、動作は正しい PR の approve が止まり、往復が増える。テストの nit まで挙げると、指摘が多くなりすぎる。
 
 意図が分からないところを、推し量って must や should にしない。不具合になると根拠で示せないなら ask にし、`title` と `body` は疑問文で書く（「ここで在庫を戻さないのは、別のジョブで戻すためでしょうか？」）。
 
 ask と fyi は、数を増やすこと自体を目的にしない。
 
-- ask は、答えがどちらでも判断が変わらない質問は出さない
+- ask は、答えがどちらでも判断が変わらない質問と、その状況が起きる経路を示せない仮定の質問は出さない
 - 書き方は、reviewing-pull-requests の「文面の書き方」に従う
 
 guidance の指摘は、ルールに明記されていることだけを挙げ、どのファイルのどの文に反するかを `evidence` に引用する。明記されたルールに反するものは should、反した結果が must に当たる不具合になるなら must にする。
 
 迷ったら軽いほうにする。重く付けすぎた指摘は、作者がそのたびに説明を書くことになる。
+
+一回限りで動かすコード（メンテナンスタスク、移行のスクリプト）と、検証環境でしか動かないコードは、同じ問題でも1段軽くする。やり直せて、利用者に影響が届かないため。本番のデータを消すか書き換えて元に戻せない問題は、下げない。
 
 simplify と conventions の指摘は、明らかに既存の流儀に反するもの以外は nit にする。削る指摘は探せばいくらでも出るので、重く付けると往復が終わらない。
 
@@ -74,4 +76,7 @@ simplify と conventions の指摘は、明らかに既存の流儀に反する�
 - PR の目的に沿った、わざとの振る舞いの変更
 - コミットメッセージ（`commits.md`）や PR の本文に意図が書かれているもの。指摘にせず `not_flagged` に、どこに書かれていたかと一緒に挙げる
 - 経験のあるエンジニアならわざわざ言わない、細かすぎる指摘
+- 好みの範囲の命名・共通化・書き方。nit にするのは、誤読や将来の不具合を防ぐと言えるものだけ
+- 数件の重複した検索や count のように、件数や呼ばれる回数から差を示せない性能の指摘
+- テストについての、should に当たらない指摘
 - guidance で、`guidance/` のルールに明記されていないこと。ルールの趣旨から推した好みは指摘しない
